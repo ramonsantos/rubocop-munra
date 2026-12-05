@@ -30,6 +30,12 @@ Munra/CustomValidator:
   ForbiddenSuperclassPattern: EachValidator
   RequiredMethod: validate
 
+Munra/EmailFormat:
+  Enabled: true
+  Attribute: email
+  Validator: EmailFormatValidator
+  DeviseSkipModule: validatable
+
 Munra/FlashSuccessLocaleName:
   Enabled: true
   RequiredInterpolation: "%{name}"
