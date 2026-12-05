@@ -16,6 +16,12 @@ Munra/AdminPolicy:
     - same_account?
   AllowedResolveFiles: []
 
+Munra/CustomValidator:
+  Enabled: true
+  RequiredSuperclass: ActiveModel::Validator
+  ForbiddenSuperclassPattern: EachValidator
+  RequiredMethod: validate
+
 Munra/FullErrorMessages:
   Enabled: true
 

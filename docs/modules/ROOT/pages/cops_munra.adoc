@@ -69,6 +69,57 @@ end
 | Array
 |===
 
+[#munracustomvalidator]
+== Munra/CustomValidator
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+A `*Validator` class must inherit `ActiveModel::Validator` (not
+`EachValidator`) and implement `validate`.
+
+[#examples-munracustomvalidator]
+=== Examples
+
+[source,ruby]
+----
+# bad
+class FooValidator < ActiveModel::EachValidator
+end
+
+# good
+class FooValidator < ActiveModel::Validator
+  def validate(record)
+  end
+end
+----
+
+[#configurable-attributes-munracustomvalidator]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| RequiredSuperclass
+| `ActiveModel::Validator`
+| String
+
+| ForbiddenSuperclassPattern
+| `EachValidator`
+| String
+
+| RequiredMethod
+| `validate`
+| String
+|===
+
 [#munrafullerrormessages]
 == Munra/FullErrorMessages
 
