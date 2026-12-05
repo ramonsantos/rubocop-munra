@@ -5,6 +5,11 @@ Munra:
   DocumentationBaseURL: https://ramonsantos.github.io/rubocop-munra/rubocop-munra
   DocumentationExtension: .html
 
+Munra/AddressStateSelect:
+  Enabled: true
+  Attribute: address_state
+  OptionsCall: BrazilianState.options_for_select
+
 Munra/AdminPolicy:
   Enabled: true
   ExpectedSuperclass: Admin::ApplicationPolicy
@@ -15,6 +20,9 @@ Munra/AdminPolicy:
     - teacher?
     - same_account?
   AllowedResolveFiles: []
+
+Munra/BuiltinValidationOptions:
+  Enabled: true
 
 Munra/CustomValidator:
   Enabled: true
