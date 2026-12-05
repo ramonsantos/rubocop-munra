@@ -6,6 +6,14 @@ Write code, comments, docs, commit messages, issues, and pull requests in Englis
 
 ## Git
 
+Treat the session as **Orca** when the working tree path contains `/orca/workspaces/` or when `ORCA=1` is set in the environment. Otherwise treat it as a local (non-Orca) session.
+
+### Inside Orca
+
+Stage, commit, push, and open pull requests as the issue or task requires. Use English commit messages and PR bodies. A cop PR links the issue (`Closes #N`) and describes the cop, the config keys, and how to override them. Do not leave finished work unstaged or unpushed when the card asks for a PR.
+
+### Outside Orca
+
 Do not stage or commit. Never run `git add`, `git restore --staged`, `git rm`, or `git commit`. Leave every change unstaged in the working tree. The user reviews the diff locally and stages and commits it.
 
 Do not push unless the user asks.
@@ -64,21 +72,23 @@ Document public classes, modules, and non-obvious methods with YARD comments in 
 
 Cop classes need a prose description and `@example` blocks (`# bad` / `# good`) so RuboCop's documentation generator can render them. Domain constants (attribute names, superclasses, allowed files) belong in `config/default.yml` and are read with `cop_config`. Generic style or RSpec conventions may stay in code.
 
-When a cop, its comment, or `config/default.yml` changes, regenerate the reference and leave the updated files unstaged:
+When a cop, its comment, or `config/default.yml` changes, regenerate the reference:
 
 ```bash
 bundle exec rake generate_cops_documentation
 ```
 
-Do not hand-edit `docs/modules/ROOT/pages/cops_munra.adoc` or `docs/modules/ROOT/pages/cops.adoc`. After `rake generate_cops_documentation`, the cop sections in `cops_munra.adoc` must remain in alphabetical order by cop name. Update `docs/usage.md` when install or configuration behavior changes. The guide must keep working examples of enabling the plugin, disabling a cop, `Include` / `Exclude`, and overriding options.
+Do not hand-edit `docs/modules/ROOT/pages/cops_munra.adoc` or `docs/modules/ROOT/pages/cops.adoc`. After `rake generate_cops_documentation`, the cop sections in `cops_munra.adoc` must remain in alphabetical order by cop name. Include the regenerated files in the same change set (commit them under Orca Git rules; leave them unstaged outside Orca). Update `docs/usage.md` when install or configuration behavior changes. The guide must keep working examples of enabling the plugin, disabling a cop, `Include` / `Exclude`, and overriding options.
 
 ## New cop
 
 1. Implement `lib/rubocop/cop/munra/<snake_case>.rb` with class docs and examples.
 2. Register defaults under `Munra/<CopName>` in `config/default.yml`, inserted in alphabetical order among the other cops.
-3. Add `test/rubocop/cop/munra/<snake_case>_test.rb`.
-4. Run RuboCop, the full test suite (100% coverage), and `rake generate_cops_documentation`.
-5. In the consuming app, set only `Include`, `Exclude`, and overrides in `.rubocop.yml`. Do not copy the cop into the app.
+3. Add `test/rubocop/cop/munra/<snake_case>_test.rb` using the Minitest spec DSL rules above.
+4. Update `test/rubocop/munra/load_test.rb`: assert the new constant and the `Munra/<CopName>` config dig, both in alphabetical order among the existing asserts.
+5. Run RuboCop, the full test suite (100% coverage), and `rake generate_cops_documentation`. Confirm `cops_munra.adoc` sections stay alphabetical.
+6. Follow the Git rules above (commit/push/PR in Orca; leave unstaged outside Orca).
+7. In the consuming app, set only `Include`, `Exclude`, and overrides in `.rubocop.yml`. Do not copy the cop into the app.
 
 ## GitHub
 
