@@ -19,7 +19,83 @@
 | -
 |===
 
-No documentation
+Enforces blank lines and ordering for single-line versus multi-line `let` blocks.
+
+Single-line `let` declarations stay together without blank lines between them,
+and they come before multi-line `let` blocks. A multi-line `let` has a blank
+line before and after it. The blank line before it is unnecessary when the
+previous line is empty or already opens the surrounding block.
+
+[#examples-munraletlayout]
+=== Examples
+
+[#single-line-lets-stay-together-munraletlayout]
+==== Single-line lets stay together
+
+[source,ruby]
+----
+# bad
+RSpec.describe Foo do
+  let(:name) { 'Ada' }
+
+  let(:role) { 'admin' }
+end
+
+# good
+RSpec.describe Foo do
+  let(:name) { 'Ada' }
+  let(:role) { 'admin' }
+end
+----
+
+[#multi-line-lets-are-surrounded-by-blank-lines-munraletlayout]
+==== Multi-line lets are surrounded by blank lines
+
+[source,ruby]
+----
+# bad
+RSpec.describe Foo do
+  let(:name) { 'Ada' }
+  let(:profile) do
+    { role: 'admin' }
+  end
+end
+
+# good
+RSpec.describe Foo do
+  let(:name) { 'Ada' }
+
+  let(:profile) do
+    { role: 'admin' }
+  end
+
+end
+----
+
+[#single-line-lets-come-before-multi-line-lets-munraletlayout]
+==== Single-line lets come before multi-line lets
+
+[source,ruby]
+----
+# bad
+RSpec.describe Foo do
+  let(:profile) do
+    { role: 'admin' }
+  end
+
+  let(:name) { 'Ada' }
+end
+
+# good
+RSpec.describe Foo do
+  let(:name) { 'Ada' }
+
+  let(:profile) do
+    { role: 'admin' }
+  end
+
+end
+----
 
 [#munranamedsubjectlayout]
 == Munra/NamedSubjectLayout
@@ -85,7 +161,19 @@ end
 | -
 |===
 
-No documentation
+Prefer `I18n.t('activerecord.attributes...')` over `human_attribute_name`.
+
+[#examples-munranohumanattributename]
+=== Examples
+
+[source,ruby]
+----
+# bad
+Student.human_attribute_name(:name)
+
+# good
+I18n.t('activerecord.attributes.student.name')
+----
 
 [#munranoleadingdot]
 == Munra/NoLeadingDot
@@ -100,7 +188,21 @@ No documentation
 | -
 |===
 
-No documentation
+Flags a method chain broken with a leading dot.
+
+[#examples-munranoleadingdot]
+=== Examples
+
+[source,ruby]
+----
+# bad
+user
+  .name
+
+# good
+user.
+  name
+----
 
 [#munranospecmethod]
 == Munra/NoSpecMethod
@@ -115,7 +217,26 @@ No documentation
 | -
 |===
 
-No documentation
+Disallows `def` in a spec.
+
+Use `let` or a helper instead of defining a method in the spec file.
+
+[#examples-munranospecmethod]
+=== Examples
+
+[source,ruby]
+----
+# bad
+def helper
+end
+
+# bad
+def self.helper
+end
+
+# good
+let(:user) { build_user }
+----
 
 [#munranotransactionexit]
 == Munra/NoTransactionExit
@@ -152,5 +273,64 @@ end
 # good
 ApplicationRecord.transaction do
   raise ActiveRecord::Rollback
+end
+----
+
+[#munrasuccesserrorsiblings]
+== Munra/SuccessErrorSiblings
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+When a group has a `when success` or `when error` context, sibling
+`context` blocks must use only those two names.
+
+[#examples-munrasuccesserrorsiblings]
+=== Examples
+
+[source,ruby]
+----
+# bad
+RSpec.describe FooService do
+  describe '.call' do
+    context 'when success' do
+      it { }
+    end
+
+    context 'when validation fails' do
+      it { }
+    end
+  end
+end
+
+# good
+RSpec.describe FooService do
+  describe '.call' do
+    context 'when success' do
+      it { }
+    end
+
+    context 'when error' do
+      it { }
+    end
+  end
+end
+
+# good
+RSpec.describe FooService do
+  context 'when logged in' do
+    it { }
+  end
+
+  context 'when logged out' do
+    it { }
+  end
 end
 ----
