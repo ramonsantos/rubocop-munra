@@ -1,8 +1,32 @@
+# Bundler
 /.bundle/
-/.yardoc
-/_yardoc/
-/coverage/
-/doc/
+/vendor/bundle/
+
+# Built gem
+*.gem
 /pkg/
+
+# YARD and RDoc
+/.yardoc/
+/_yardoc/
+/doc/
+
+# Tests and coverage
+/coverage/
 /spec/reports/
+/test/tmp/
 /tmp/
+
+# Ruby LSP writes a private bundle here
+/.ruby-lsp/
+
+# Debugger history
+.byebug_history
+.rdbg_history
+
+# RuboCop cache of remote inherit_from configs
+.rubocop-http*
+
+# Local env files
+.env
+.env.*

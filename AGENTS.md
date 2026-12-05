@@ -4,6 +4,12 @@ RuboCop plugin (department `Munra`) consumed by Rails apps through Bundler (`pat
 
 Write code, comments, docs, commit messages, issues, and pull requests in English.
 
+## Git
+
+Do not stage or commit. Never run `git add`, `git restore --staged`, `git rm`, or `git commit`. Leave every change unstaged in the working tree. The user reviews the diff locally and stages and commits it.
+
+Do not push unless the user asks.
+
 ## Layout
 
 | Piece | Where |
@@ -44,7 +50,7 @@ Document public classes, modules, and non-obvious methods with YARD comments in 
 
 Cop classes need a prose description and `@example` blocks (`# bad` / `# good`) so RuboCop's documentation generator can render them. Domain constants (attribute names, superclasses, allowed files) belong in `config/default.yml` and are read with `cop_config`. Generic style or RSpec conventions may stay in code.
 
-When a cop, its comment, or `config/default.yml` changes, regenerate the reference and commit it:
+When a cop, its comment, or `config/default.yml` changes, regenerate the reference and leave the updated files unstaged:
 
 ```bash
 bundle exec rake generate_cops_documentation
