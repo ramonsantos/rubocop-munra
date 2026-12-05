@@ -39,6 +39,9 @@ Munra/NoHumanAttributeName:
 Munra/NoLeadingDot:
   Enabled: true
 
+Munra/NoSharedExamples:
+  Enabled: true
+
 Munra/NoSpecMethod:
   Enabled: true
 
