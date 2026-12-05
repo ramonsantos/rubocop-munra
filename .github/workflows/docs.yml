@@ -32,7 +32,8 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.2.0'
+          # Latest 3.2.x on the runner image; exact 3.2.0 is not built for newer Ubuntu.
+          ruby-version: '3.2'
           bundler-cache: true
 
       - name: Generate cop documentation
