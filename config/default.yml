@@ -5,8 +5,26 @@ Munra:
   DocumentationBaseURL: https://ramonsantos.github.io/rubocop-munra/rubocop-munra
   DocumentationExtension: .html
 
+Munra/AdminPolicy:
+  Enabled: true
+  ExpectedSuperclass: Admin::ApplicationPolicy
+  ForbiddenMethods:
+    - new?
+    - edit?
+    - secretary?
+    - teacher?
+    - same_account?
+  AllowedResolveFiles: []
+
+Munra/CustomValidator:
+  Enabled: true
+  RequiredSuperclass: ActiveModel::Validator
+  ForbiddenSuperclassPattern: EachValidator
+  RequiredMethod: validate
+
 Munra/FullErrorMessages:
   Enabled: true
+
 
 Munra/LetLayout:
   Enabled: true
@@ -22,6 +40,9 @@ Munra/NoInlineValidation:
   Enabled: true
 
 Munra/NoLeadingDot:
+  Enabled: true
+
+Munra/NoSharedExamples:
   Enabled: true
 
 Munra/NoSpecMethod:
