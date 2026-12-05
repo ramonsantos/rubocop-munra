@@ -5,6 +5,12 @@ Munra:
   DocumentationBaseURL: https://ramonsantos.github.io/rubocop-munra/rubocop-munra
   DocumentationExtension: .html
 
+Munra/CustomValidator:
+  Enabled: true
+  RequiredSuperclass: ActiveModel::Validator
+  ForbiddenSuperclassPattern: EachValidator
+  RequiredMethod: validate
+
 Munra/FullErrorMessages:
   Enabled: true
 
