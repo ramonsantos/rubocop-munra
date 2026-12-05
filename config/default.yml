@@ -25,6 +25,12 @@ Munra/CustomValidator:
   ForbiddenSuperclassPattern: EachValidator
   RequiredMethod: validate
 
+Munra/FlashSuccessLocaleName:
+  Enabled: true
+  RequiredInterpolation: "%{name}"
+  SectionKey: controllers
+  EntryKey: success
+
 Munra/FullErrorMessages:
   Enabled: true
 
