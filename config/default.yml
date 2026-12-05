@@ -5,5 +5,17 @@ Munra:
   DocumentationBaseURL: https://github.com/ramonsantos/rubocop-munra/blob/main/docs/modules/ROOT/pages
   DocumentationExtension: .adoc
 
+Munra/LetLayout:
+  Enabled: true
+
+Munra/NoHumanAttributeName:
+  Enabled: true
+
+Munra/NoLeadingDot:
+  Enabled: true
+
+Munra/NoSpecMethod:
+  Enabled: true
+
 Munra/NoTransactionExit:
   Enabled: true
