@@ -5,8 +5,12 @@ Munra:
   DocumentationBaseURL: https://github.com/ramonsantos/rubocop-munra/blob/main/docs/modules/ROOT/pages
   DocumentationExtension: .adoc
 
+Munra/FullErrorMessages:
+  Enabled: true
+
 Munra/LetLayout:
   Enabled: true
+
 
 Munra/NamedSubjectLayout:
   Enabled: true

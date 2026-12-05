@@ -6,6 +6,33 @@
 
 = Munra
 
+[#munrafullerrormessages]
+== Munra/FullErrorMessages
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Assert the full error set with `eq`, not `include`.
+
+[#examples-munrafullerrormessages]
+=== Examples
+
+[source,ruby]
+----
+# bad
+expect(record.errors[:name]).to include('is invalid')
+
+# good
+expect(record.errors[:name]).to eq(['is invalid'])
+----
+
 [#munraletlayout]
 == Munra/LetLayout
 
