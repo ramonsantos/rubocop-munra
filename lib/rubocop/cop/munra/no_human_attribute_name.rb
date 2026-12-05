@@ -25,6 +25,7 @@ class RuboCop::Cop::Munra::NoHumanAttributeName < RuboCop::Cop::Base
     node.each_ancestor(:defs) do |defs|
       return true if defs.method_name == :human_attribute_name
     end
+
     false
   end
 end

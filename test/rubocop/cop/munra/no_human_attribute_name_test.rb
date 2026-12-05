@@ -2,43 +2,47 @@
 
 require 'test_helper'
 
-class NoHumanAttributeNameTest < Minitest::Test
-  def test_registers_offense
-    offenses = inspect_cop(
-      RuboCop::Cop::Munra::NoHumanAttributeName,
-      'Student.human_attribute_name(:name)',
-      'app/helpers/foo_helper.rb'
-    )
-
-    assert_equal(1, offenses.size)
-    assert_equal(RuboCop::Cop::Munra::NoHumanAttributeName::MSG, offenses.first.message)
+describe RuboCop::Cop::Munra::NoHumanAttributeName do
+  let(:filename) { 'app/helpers/foo_helper.rb' }
+  let(:offenses) do
+    inspect_cop(RuboCop::Cop::Munra::NoHumanAttributeName, source, filename)
   end
 
-  def test_allows_call_inside_human_attribute_name_definition
-    offenses = inspect_cop(
-      RuboCop::Cop::Munra::NoHumanAttributeName,
-      <<~RUBY,
+  context 'when human_attribute_name is called' do
+    let(:source) { 'Student.human_attribute_name(:name)' }
+
+    it 'registers an offense' do
+      assert_equal(1, offenses.size)
+      assert_equal(RuboCop::Cop::Munra::NoHumanAttributeName::MSG, offenses.first.message)
+    end
+  end
+
+  context 'when the call is inside def self.human_attribute_name' do
+    let(:filename) { 'app/models/student.rb' }
+    let(:source) do
+      <<~RUBY
         def self.human_attribute_name(attr)
           super || Other.human_attribute_name(attr)
         end
       RUBY
-      'app/models/student.rb'
-    )
+    end
 
-    assert_empty(offenses)
+    it 'allows the call' do
+      assert_empty(offenses)
+    end
   end
 
-  def test_registers_offense_inside_other_singleton_method
-    offenses = inspect_cop(
-      RuboCop::Cop::Munra::NoHumanAttributeName,
-      <<~RUBY,
+  context 'when the call is inside another singleton method' do
+    let(:source) do
+      <<~RUBY
         def self.label_for(attr)
           Student.human_attribute_name(attr)
         end
       RUBY
-      'app/helpers/foo_helper.rb'
-    )
+    end
 
-    assert_equal(1, offenses.size)
+    it 'registers an offense' do
+      assert_equal(1, offenses.size)
+    end
   end
 end
