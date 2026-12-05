@@ -5,3 +5,30 @@
 ////
 
 = Munra
+
+[#munranohumanattributename]
+== Munra/NoHumanAttributeName
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Prefer `I18n.t('activerecord.attributes...')` over `human_attribute_name`.
+
+[#examples-munranohumanattributename]
+=== Examples
+
+[source,ruby]
+----
+# bad
+Student.human_attribute_name(:name)
+
+# good
+I18n.t('activerecord.attributes.student.name')
+----
