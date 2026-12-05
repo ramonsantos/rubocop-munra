@@ -5,3 +5,32 @@
 ////
 
 = Munra
+
+[#munranoleadingdot]
+== Munra/NoLeadingDot
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Flags a method chain broken with a leading dot.
+
+[#examples-munranoleadingdot]
+=== Examples
+
+[source,ruby]
+----
+# bad
+user
+  .name
+
+# good
+user.
+  name
+----
