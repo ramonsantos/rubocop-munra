@@ -7,3 +7,6 @@ Munra:
 
 Munra/NamedSubjectLayout:
   Enabled: true
+
+Munra/NoHumanAttributeName:
+  Enabled: true
