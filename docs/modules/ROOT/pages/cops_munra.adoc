@@ -406,6 +406,33 @@ Student.human_attribute_name(:name)
 I18n.t('activerecord.attributes.student.name')
 ----
 
+[#munranoinlinevalidation]
+== Munra/NoInlineValidation
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Prefer `validates_with` over an inline `validate`.
+
+[#examples-munranoinlinevalidation]
+=== Examples
+
+[source,ruby]
+----
+# bad
+validate :check_foo
+
+# good
+validates_with FooValidator
+----
+
 [#munranoleadingdot]
 == Munra/NoLeadingDot
 
@@ -542,6 +569,74 @@ ApplicationRecord.transaction do
   raise ActiveRecord::Rollback
 end
 ----
+
+[#munraserviceobject]
+== Munra/ServiceObject
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Ensures `*Service` classes inherit from the configured base, do not redefine
+`self.call`, and keep instance `call` private when required.
+
+[#examples-munraserviceobject]
+=== Examples
+
+[source,ruby]
+----
+# bad
+class FooService
+end
+
+# bad
+class FooService < ApplicationService
+  def self.call(*)
+    new.call
+  end
+
+  private
+
+  def call; end
+end
+
+# bad
+class FooService < ApplicationService
+  def call; end
+end
+
+# good
+class FooService < ApplicationService
+  private
+
+  def call; end
+end
+----
+
+[#configurable-attributes-munraserviceobject]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| ExpectedSuffix
+| `Service`
+| String
+
+| ExpectedSuperclass
+| `ApplicationService`
+| String
+
+| RequirePrivateCall
+| `true`
+| Boolean
+|===
 
 [#munrasuccesserrorsiblings]
 == Munra/SuccessErrorSiblings
