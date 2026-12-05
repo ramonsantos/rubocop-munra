@@ -36,5 +36,11 @@ Munra/NoSpecMethod:
 Munra/NoTransactionExit:
   Enabled: true
 
+Munra/ServiceObject:
+  Enabled: true
+  ExpectedSuffix: Service
+  ExpectedSuperclass: ApplicationService
+  RequirePrivateCall: true
+
 Munra/SuccessErrorSiblings:
   Enabled: true

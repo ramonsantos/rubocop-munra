@@ -18,6 +18,7 @@ describe 'loading rubocop-munra' do
       assert(RuboCop::Cop::Munra::NoSpecMethod)
       assert(RuboCop::Cop::Munra::NoTransactionExit)
       assert(RuboCop::Cop::Munra::RSpecHelpers)
+      assert(RuboCop::Cop::Munra::ServiceObject)
       assert(RuboCop::Cop::Munra::SuccessErrorSiblings)
       assert(RuboCop::Cop::Munra::TransactionBlockMixin)
       assert(RuboCop::Munra::Plugin)
@@ -43,6 +44,7 @@ describe 'loading rubocop-munra' do
       assert_equal(true, subject.dig('Munra/NoSharedExamples', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NoSpecMethod', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NoTransactionExit', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/ServiceObject', 'Enabled'))
       assert_equal(true, subject.dig('Munra/SuccessErrorSiblings', 'Enabled'))
     end
   end
