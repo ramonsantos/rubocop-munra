@@ -13,3 +13,6 @@ Munra/NoHumanAttributeName:
 
 Munra/NoLeadingDot:
   Enabled: true
+
+Munra/NoSpecMethod:
+  Enabled: true

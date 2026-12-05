@@ -49,18 +49,38 @@ No documentation
 | -
 |===
 
-Flags a method chain broken with a leading dot.
+No documentation
 
-[#examples-munranoleadingdot]
+[#munranospecmethod]
+== Munra/NoSpecMethod
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Disallows `def` in a spec.
+
+Use `let` or a helper instead of defining a method in the spec file.
+
+[#examples-munranospecmethod]
 === Examples
 
 [source,ruby]
 ----
 # bad
-user
-  .name
+def helper
+end
+
+# bad
+def self.helper
+end
 
 # good
-user.
-  name
+let(:user) { build_user }
 ----
