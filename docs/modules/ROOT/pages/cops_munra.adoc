@@ -282,6 +282,42 @@ user.
   name
 ----
 
+[#munranosharedexamples]
+== Munra/NoSharedExamples
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Disallows shared examples and shared contexts.
+
+Prefer inlined examples over `shared_examples`, `shared_context`, and the
+related inclusion helpers.
+
+[#examples-munranosharedexamples]
+=== Examples
+
+[source,ruby]
+----
+# bad
+shared_examples 'a model' do
+end
+
+# bad
+it_behaves_like 'a model'
+
+# good
+it 'validates presence' do
+  expect(record).to validate_presence_of(:name)
+end
+----
+
 [#munranospecmethod]
 == Munra/NoSpecMethod
 
