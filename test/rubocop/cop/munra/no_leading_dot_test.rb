@@ -2,30 +2,34 @@
 
 require 'test_helper'
 
-class NoLeadingDotTest < Minitest::Test
-  def test_registers_offense
-    offenses = inspect_cop(
-      RuboCop::Cop::Munra::NoLeadingDot,
+describe RuboCop::Cop::Munra::NoLeadingDot do
+  subject { inspect_cop(RuboCop::Cop::Munra::NoLeadingDot, source) }
+
+  context 'when a method chain breaks with a leading dot' do
+    let(:source) do
       <<~RUBY
         foo
           .bar
       RUBY
-    )
+    end
 
-    assert_equal(1, offenses.size)
-    assert_equal('Do not break method chains with a leading dot on a new line.', offenses.first.message)
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(RuboCop::Cop::Munra::NoLeadingDot::MSG, subject.first.message)
+    end
   end
 
-  def test_skips_comment_lines
-    offenses = inspect_cop(
-      RuboCop::Cop::Munra::NoLeadingDot,
+  context 'when a comment line looks like a leading dot' do
+    let(:source) do
       <<~RUBY
         foo
           # .not_an_offense
           .bar
       RUBY
-    )
+    end
 
-    assert_equal(1, offenses.size)
+    it 'registers only the real leading-dot offense' do
+      assert_equal(1, subject.size)
+    end
   end
 end

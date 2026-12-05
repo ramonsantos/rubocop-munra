@@ -236,11 +236,15 @@ describe RuboCop::Cop::Munra::LetLayout do
     end
 
     let(:cop) { subject.new(RuboCop::Config.new({}, '/'), nil) }
+    let(:processed_source) do
+      RuboCop::ProcessedSource.new("describe('model') { }", RUBY_VERSION.to_f)
+    end
 
     it 'does not register an offense' do
+      cop.begin_investigation(processed_source)
       cop.on_block(example_group)
 
-      assert_empty(cop.send(:current_offenses))
+      assert_empty(cop.send(:complete_investigation).offenses)
     end
   end
 
