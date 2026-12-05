@@ -6,6 +6,57 @@
 
 = Munra
 
+[#munraaddressstateselect]
+== Munra/AddressStateSelect
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+State fields must use a select backed by the configured options call, never free text.
+
+[#examples-munraaddressstateselect]
+=== Examples
+
+[source,ruby]
+----
+# bad
+<%= form.text_field :address_state %>
+----
+
+[source,ruby]
+----
+# bad
+<%= form.select :address_state, [['PE', 'PE']] %>
+----
+
+[source,ruby]
+----
+# good
+<%= form.select :address_state, BrazilianState.options_for_select %>
+----
+
+[#configurable-attributes-munraaddressstateselect]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Attribute
+| `address_state`
+| String
+
+| OptionsCall
+| `BrazilianState.options_for_select`
+| String
+|===
+
 [#munraadminpolicy]
 == Munra/AdminPolicy
 
@@ -68,6 +119,37 @@ end
 | `[]`
 | Array
 |===
+
+[#munrabuiltinvalidationoptions]
+== Munra/BuiltinValidationOptions
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Reject custom shorthand options on `validates`.
+
+Prefer `validates_with` for custom validations instead of
+`validates :attr, foo: true`.
+
+[#examples-munrabuiltinvalidationoptions]
+=== Examples
+
+[source,ruby]
+----
+# bad
+validates :name, custom: true
+
+# good
+validates :name, presence: true
+validates_with CustomValidator
+----
 
 [#munracustomvalidator]
 == Munra/CustomValidator
