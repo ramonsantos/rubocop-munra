@@ -6,6 +6,36 @@
 
 = Munra
 
+[#munraletlayout]
+== Munra/LetLayout
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+No documentation
+
+[#munranohumanattributename]
+== Munra/NoHumanAttributeName
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+No documentation
+
 [#munranoleadingdot]
 == Munra/NoLeadingDot
 
