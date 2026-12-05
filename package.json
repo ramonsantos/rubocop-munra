@@ -1,0 +1,12 @@
+{
+  "name": "rubocop-munra-docs",
+  "private": true,
+  "description": "Antora build for rubocop-munra documentation",
+  "scripts": {
+    "antora": "antora",
+    "build:docs": "antora antora-playbook.yml"
+  },
+  "devDependencies": {
+    "antora": "^3.1.10"
+  }
+}

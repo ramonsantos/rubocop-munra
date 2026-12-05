@@ -1,0 +1,11 @@
+= RuboCop Munra
+
+Custom https://docs.rubocop.org/rubocop/[RuboCop] cops (department `Munra`) for Rails application conventions used by Munra apps.
+
+Requires Ruby 3.2.0 or newer. Defaults live in this gem. Each app enables the plugin and overrides options in its own `.rubocop.yml`.
+
+* xref:installation.adoc[Installation]
+* xref:usage.adoc[Usage] — enable or disable cops, `Include` / `Exclude`, and option overrides
+* xref:cops_munra.adoc[Munra cops] — per-cop reference (examples and configuration)
+
+Source code: https://github.com/ramonsantos/rubocop-munra[ramonsantos/rubocop-munra].
