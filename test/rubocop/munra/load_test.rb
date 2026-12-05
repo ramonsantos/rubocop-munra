@@ -13,6 +13,7 @@ describe 'loading rubocop-munra' do
       assert(RuboCop::Cop::Munra::CustomValidator)
       assert(RuboCop::Cop::Munra::EmailFormat)
       assert(RuboCop::Cop::Munra::FlashSuccessLocaleName)
+      assert(RuboCop::Cop::Munra::FlashSuccessName)
       assert(RuboCop::Cop::Munra::FullErrorMessages)
 
       assert(RuboCop::Cop::Munra::LetLayout)
@@ -47,6 +48,7 @@ describe 'loading rubocop-munra' do
       assert_equal(true, subject.dig('Munra/CustomValidator', 'Enabled'))
       assert_equal(true, subject.dig('Munra/EmailFormat', 'Enabled'))
       assert_equal(true, subject.dig('Munra/FlashSuccessLocaleName', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/FlashSuccessName', 'Enabled'))
       assert_equal(true, subject.dig('Munra/FullErrorMessages', 'Enabled'))
 
       assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
