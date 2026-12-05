@@ -69,6 +69,37 @@ end
 | Array
 |===
 
+[#munrabuiltinvalidationoptions]
+== Munra/BuiltinValidationOptions
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Reject custom shorthand options on `validates`.
+
+Prefer `validates_with` for custom validations instead of
+`validates :attr, foo: true`.
+
+[#examples-munrabuiltinvalidationoptions]
+=== Examples
+
+[source,ruby]
+----
+# bad
+validates :name, custom: true
+
+# good
+validates :name, presence: true
+validates_with CustomValidator
+----
+
 [#munracustomvalidator]
 == Munra/CustomValidator
 
