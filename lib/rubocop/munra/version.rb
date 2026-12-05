@@ -1,8 +1,13 @@
 # frozen_string_literal: true
 
 module RuboCop
+  # Namespace for the rubocop-munra plugin.
+  #
+  # Nested so the gemspec can load this file before RuboCop is on the load path.
   module Munra
+    # Gem version. Keep in sync with the changelog.
     VERSION = '0.1.0'
+    # String form required by LintRoller::About.
     STRING = VERSION
   end
 end

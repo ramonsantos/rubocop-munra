@@ -1,13 +1,50 @@
 # frozen_string_literal: true
 
+require 'simplecov'
+
+SimpleCov.start do
+  enable_coverage :branch
+  add_filter '/test/'
+  track_files 'lib/**/*.rb'
+  minimum_coverage line: 100, branch: 100
+  minimum_coverage_by_file line: 100, branch: 100
+end
+
 $LOAD_PATH.unshift File.expand_path('../lib', __dir__)
+
+# Bundler loads the gemspec, and therefore this file, before SimpleCov starts.
+# Execute it again so those lines are measured with the rest of lib/.
+verbose = $VERBOSE
+$VERBOSE = nil
+load File.expand_path('../lib/rubocop/munra/version.rb', __dir__)
+$VERBOSE = verbose
 
 require 'minitest/autorun'
 require 'rubocop'
 require 'rubocop-munra'
 
+# Builds a one-cop investigation and returns the offenses.
+#
+# Used by cop tests. Pass `cop_config` to override keys from `config/default.yml`
+# without writing a temporary config file.
 module CopTestHelper
   module_function
+
+  # @param cop_class [Class] a RuboCop::Cop::Base subclass
+  # @param source [String] Ruby (or other) source to investigate
+  # @param filename [String] path hint used by cops that branch on the file name
+  # @param cop_config [Hash] optional config for this cop only
+  # @return [Array<RuboCop::Cop::Offense>]
+  # Parses Ruby with the same parser RuboCop uses.
+  #
+  # @param source [String]
+  # @return [RuboCop::AST::Node]
+  def parse_source(source)
+    processed = RuboCop::ProcessedSource.new(source, RUBY_VERSION.to_f)
+    raise "parse error: #{processed.diagnostics.map(&:message).join(', ')}" unless processed.valid_syntax?
+
+    processed.ast
+  end
 
   def inspect_cop(cop_class, source, filename = 'test.rb', cop_config = {})
     config_hash = cop_config.empty? ? {} : { cop_class.cop_name => cop_config }
@@ -19,6 +56,4 @@ module CopTestHelper
   end
 end
 
-class Minitest::Test
-  include CopTestHelper
-end
+Minitest::Test.include CopTestHelper

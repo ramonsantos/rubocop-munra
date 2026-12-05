@@ -1,8 +1,14 @@
 AllCops:
   TargetRubyVersion: 3.2
   NewCops: enable
+  SuggestExtensions: false
   Exclude:
-    - 'test/**/*'
+    - bin/console
+
+Naming/FileName:
+  Exclude:
+    # Gem entrypoint matches the gem name, not snake_case.
+    - lib/rubocop-munra.rb
 
 Style/StringLiterals:
   EnforcedStyle: single_quotes

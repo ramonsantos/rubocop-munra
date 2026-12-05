@@ -2,10 +2,10 @@
 
 Custom RuboCop cops (department `Munra`) for Rails application conventions.
 
-## Installation (local path)
+## Installation
 
 ```ruby
-# Gemfile (ex.: app em weppy/escolar → gem em ../../rubocop-munra)
+# Gemfile
 gem 'rubocop-munra', path: '../../rubocop-munra'
 ```
 
@@ -22,12 +22,19 @@ plugins:
   - rubocop-munra
 ```
 
-Configure cops under `Munra/*` (paths, excludes, and options such as `Munra/AdminPolicy` → `AllowedResolveFiles` stay in the consuming app).
+Enable or disable the department, restrict paths, and override cop options in the app. The gem keeps the defaults.
+
+Configuration examples, `Include` / `Exclude`, and option overrides: [docs/usage.md](docs/usage.md).
+
+Per-cop reference (generated from the cop sources): [docs/modules/ROOT/pages/cops_munra.adoc](docs/modules/ROOT/pages/cops_munra.adoc).
 
 ## Development
 
 ```bash
 bundle install
+bundle exec rubocop
 bundle exec rake test
-bundle exec rake install   # optional: install gem locally
+bundle exec rake generate_cops_documentation
 ```
+
+`rake test` requires 100% line and branch coverage of `lib/`. See [AGENTS.md](AGENTS.md).

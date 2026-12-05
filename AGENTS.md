@@ -1,33 +1,69 @@
 # AGENTS.md — rubocop-munra
 
-Gem de cops RuboCop (departamento `Munra`) consumida por apps Rails via Bundler (`path:` / `git:` / RubyGems).
+RuboCop plugin (department `Munra`) consumed by Rails apps through Bundler (`path:`, `git:`, or RubyGems).
+
+Write code, comments, docs, commit messages, issues, and pull requests in English.
 
 ## Layout
 
-| Peça | Onde |
+| Piece | Where |
 | --- | --- |
 | Cop | `lib/rubocop/cop/munra/<snake_case>.rb` |
-| Defaults / opções | `config/default.yml` (`Munra/<CopName>`) |
-| Teste | `test/rubocop/cop/munra/<snake_case>_test.rb` (Minitest) |
+| Defaults / options | `config/default.yml` (`Munra/<CopName>`) |
+| Cop test | `test/rubocop/cop/munra/<snake_case>_test.rb` (Minitest) |
+| Other class test | `test/` path that mirrors `lib/`, one test class per implementation class |
+| User guide | `docs/usage.md` |
+| Generated cop reference | `docs/modules/ROOT/pages/cops_munra.adoc` |
 
-Carregamento: `lib/rubocop/cop/munra.rb` faz `require` de todos os arquivos em `munra/`.
+`lib/rubocop/cop/munra.rb` `require`s every file in `munra/` in alphabetical order. Helpers use the `00_` prefix so they load before cops. Do not edit the loader when adding a cop.
 
-## Nova cop
+## After every change
 
-1. Implementar em `lib/rubocop/cop/munra/`.
-2. Registrar defaults em `config/default.yml`.
-3. Portar/escrever teste Minitest com `inspect_cop` (`test/test_helper.rb`).
-4. No app consumidor: só `Include`/`Exclude`/overrides em `.rubocop.yml` — **não** copiar a cop para o app.
-
-Constantes de domínio (atributos, superclasses, etc.) → chaves em `default.yml` via `cop_config`. Convenções genéricas de estilo/RSpec podem ficar fixas no código.
-
-## Comandos
+Run both, and do not finish while either fails:
 
 ```bash
-bundle install
+bundle exec rubocop
 bundle exec rake test
 ```
 
+`rake test` starts SimpleCov. Line and branch coverage of `lib/**/*.rb` must stay at 100% for the run and for each file (`minimum_coverage` / `minimum_coverage_by_file` in `test/test_helper.rb`). Do not lower those thresholds to make a change pass. Cover the new paths instead.
+
+`bundle exec rake` runs the test task and RuboCop.
+
+## Tests
+
+- One test class per implementation class. A cop `Munra/NoLeadingDot` gets `NoLeadingDotTest` in `test/rubocop/cop/munra/no_leading_dot_test.rb`. A mixin or plugin class gets its own test file; do not fold several classes into one unrelated test.
+- Prefer unit tests that call the class directly. Build real AST with `parse_source` / `inspect_cop` (`test/test_helper.rb`) and real config objects. Also keep integration coverage for plugin loading and the default config file.
+- Do not use mocks, stubs, or spies unless the dependency cannot be constructed in-process (network, clock, process). A small `Struct` for a LintRoller context is not a mock. Do not stub RuboCop, the file system, or the class under test.
+- Assert the behavior of the implementation: offenses, config keys, and return values. Do not assert private call sequences.
+- Cop tests go through `inspect_cop`. Pass `cop_config` when the example depends on an override.
+
+## Documentation
+
+Document public classes, modules, and non-obvious methods with YARD comments in English (`@param`, `@return`, `@example` where a sample helps).
+
+Cop classes need a prose description and `@example` blocks (`# bad` / `# good`) so RuboCop's documentation generator can render them. Domain constants (attribute names, superclasses, allowed files) belong in `config/default.yml` and are read with `cop_config`. Generic style or RSpec conventions may stay in code.
+
+When a cop, its comment, or `config/default.yml` changes, regenerate the reference and commit it:
+
+```bash
+bundle exec rake generate_cops_documentation
+```
+
+Do not hand-edit `docs/modules/ROOT/pages/cops_munra.adoc` or `docs/modules/ROOT/pages/cops.adoc`. Update `docs/usage.md` when install or configuration behavior changes. The guide must keep working examples of enabling the plugin, disabling a cop, `Include` / `Exclude`, and overriding options.
+
+## New cop
+
+1. Implement `lib/rubocop/cop/munra/<snake_case>.rb` with class docs and examples.
+2. Register defaults under `Munra/<CopName>` in `config/default.yml`.
+3. Add `test/rubocop/cop/munra/<snake_case>_test.rb`.
+4. Run RuboCop, the full test suite (100% coverage), and `rake generate_cops_documentation`.
+5. In the consuming app, set only `Include`, `Exclude`, and overrides in `.rubocop.yml`. Do not copy the cop into the app.
+
+## GitHub
+
+Issues, pull requests, and review comments are in English. A cop pull request links the issue (`Closes #N`) and describes the cop, the config keys, and how to override them.
+
 ## Workspace
 
-Tarefas que tocam cops + app consumidor devem usar workspace multi-root (app + esta gem).
+Tasks that touch cops and a consuming app should use a multi-root workspace (app + this gem).
