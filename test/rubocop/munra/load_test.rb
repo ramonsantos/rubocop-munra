@@ -6,9 +6,11 @@ require 'yaml'
 describe 'loading rubocop-munra' do
   context 'when constants are loaded' do
     it 'defines the helpers and the plugin' do
+      assert(RuboCop::Cop::Munra::AdminPolicy)
       assert(RuboCop::Cop::Munra::ClassBodyHelper)
       assert(RuboCop::Cop::Munra::CustomValidator)
       assert(RuboCop::Cop::Munra::FullErrorMessages)
+
       assert(RuboCop::Cop::Munra::LetLayout)
 
       assert(RuboCop::Cop::Munra::NamedSubjectLayout)
@@ -33,8 +35,10 @@ describe 'loading rubocop-munra' do
       assert(subject.dig('Munra', 'DocumentationBaseURL'))
       assert(subject.dig('Munra', 'DocumentationExtension'))
       assert_equal(true, subject.dig('Munra', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/AdminPolicy', 'Enabled'))
       assert_equal(true, subject.dig('Munra/CustomValidator', 'Enabled'))
       assert_equal(true, subject.dig('Munra/FullErrorMessages', 'Enabled'))
+
       assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
 
       assert_equal(true, subject.dig('Munra/NamedSubjectLayout', 'Enabled'))

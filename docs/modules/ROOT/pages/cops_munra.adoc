@@ -6,6 +6,69 @@
 
 = Munra
 
+[#munraadminpolicy]
+== Munra/AdminPolicy
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Ensures admin policies inherit the configured base class and do not
+redefine forbidden predicate methods or an unrestricted `resolve`.
+
+[#examples-munraadminpolicy]
+=== Examples
+
+[source,ruby]
+----
+# bad
+class Admin::FooPolicy
+end
+
+# bad
+class Admin::FooPolicy < Admin::ApplicationPolicy
+  def new?
+    true
+  end
+end
+
+# bad
+class Admin::FooPolicy < Admin::ApplicationPolicy
+  def resolve
+    scope.all
+  end
+end
+
+# good
+class Admin::FooPolicy < Admin::ApplicationPolicy
+end
+----
+
+[#configurable-attributes-munraadminpolicy]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| ExpectedSuperclass
+| `Admin::ApplicationPolicy`
+| String
+
+| ForbiddenMethods
+| `new?`, `edit?`, `secretary?`, `teacher?`, `same_account?`
+| Array
+
+| AllowedResolveFiles
+| `[]`
+| Array
+|===
+
 [#munracustomvalidator]
 == Munra/CustomValidator
 
