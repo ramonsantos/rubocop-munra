@@ -18,6 +18,9 @@ Munra/NamedSubjectLayout:
 Munra/NoHumanAttributeName:
   Enabled: true
 
+Munra/NoInlineValidation:
+  Enabled: true
+
 Munra/NoLeadingDot:
   Enabled: true
 

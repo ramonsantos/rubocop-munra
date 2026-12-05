@@ -202,6 +202,33 @@ Student.human_attribute_name(:name)
 I18n.t('activerecord.attributes.student.name')
 ----
 
+[#munranoinlinevalidation]
+== Munra/NoInlineValidation
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Prefer `validates_with` over an inline `validate`.
+
+[#examples-munranoinlinevalidation]
+=== Examples
+
+[source,ruby]
+----
+# bad
+validate :check_foo
+
+# good
+validates_with FooValidator
+----
+
 [#munranoleadingdot]
 == Munra/NoLeadingDot
 
