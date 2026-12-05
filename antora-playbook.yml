@@ -1,0 +1,22 @@
+site:
+  title: RuboCop Munra
+  url: https://ramonsantos.github.io/rubocop-munra
+  start_page: rubocop-munra::index.adoc
+content:
+  sources:
+    - url: .
+      branches: HEAD
+      start_path: docs
+ui:
+  bundle:
+    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable
+    snapshot: true
+  supplemental_files:
+    - path: ui.yml
+      contents: |
+        static_files:
+          - .nojekyll
+    - path: .nojekyll
+      contents: ''
+output:
+  dir: build/site

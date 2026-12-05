@@ -1,0 +1,5 @@
+name: rubocop-munra
+title: RuboCop Munra
+version: ~
+nav:
+  - modules/ROOT/nav.adoc

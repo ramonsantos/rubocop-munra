@@ -1,0 +1,50 @@
+= Installation
+
+Add the gem to the application `Gemfile`.
+
+From RubyGems:
+
+[source,ruby]
+----
+gem 'rubocop-munra'
+----
+
+From a path checkout (local development):
+
+[source,ruby]
+----
+gem 'rubocop-munra', path: '../../rubocop-munra'
+----
+
+From Git:
+
+[source,ruby]
+----
+gem 'rubocop-munra', git: 'https://github.com/ramonsantos/rubocop-munra.git', branch: 'main'
+----
+
+Then:
+
+[source,bash]
+----
+bundle install
+----
+
+Enable the plugin in the app's `.rubocop.yml`:
+
+[source,yaml]
+----
+plugins:
+  - rubocop-munra
+----
+
+RuboCop loads `RuboCop::Munra::Plugin`, which points at this gem's `config/default.yml`. That file enables the `Munra` department and each cop's default options.
+
+Check that the plugin is visible:
+
+[source,bash]
+----
+bundle exec rubocop --show-cops Munra
+----
+
+See xref:usage.adoc[Usage] for department switches, path filters, and option overrides.

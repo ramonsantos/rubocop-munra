@@ -6,6 +6,10 @@
 *.gem
 /pkg/
 
+# Antora / Node docs build
+/build/
+/node_modules/
+
 # YARD and RDoc
 /.yardoc/
 /_yardoc/

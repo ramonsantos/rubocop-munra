@@ -4,11 +4,13 @@ Custom RuboCop cops (department `Munra`) for Rails application conventions.
 
 Requires Ruby 3.2.0 or newer.
 
+**Documentation:** https://ramonsantos.github.io/rubocop-munra/
+
 ## Installation
 
 ```ruby
 # Gemfile
-gem 'rubocop-munra', path: '../../rubocop-munra'
+gem 'rubocop-munra'
 ```
 
 ```bash
@@ -26,9 +28,9 @@ plugins:
 
 Enable or disable the department, restrict paths, and override cop options in the app. The gem keeps the defaults.
 
-Configuration examples, `Include` / `Exclude`, and option overrides: [docs/usage.md](docs/usage.md).
+Configuration examples, `Include` / `Exclude`, and option overrides: [Usage](https://ramonsantos.github.io/rubocop-munra/rubocop-munra/usage.html) ([source](docs/usage.md)).
 
-Per-cop reference (generated from the cop sources): [docs/modules/ROOT/pages/cops_munra.adoc](docs/modules/ROOT/pages/cops_munra.adoc).
+Per-cop reference: [Munra cops](https://ramonsantos.github.io/rubocop-munra/rubocop-munra/cops_munra.html).
 
 ## Development
 
@@ -39,6 +41,7 @@ bundle install
 bundle exec rubocop
 bundle exec rake test
 bundle exec rake generate_cops_documentation
+npm ci && npm run build:docs
 ```
 
 `rake test` requires 100% line and branch coverage of `lib/`. See [AGENTS.md](AGENTS.md).

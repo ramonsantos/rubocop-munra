@@ -1,9 +1,9 @@
 ---
 Munra:
   Enabled: true
-  # GitHub pages for generated cop docs. Fragment is the cop name without a slash.
-  DocumentationBaseURL: https://github.com/ramonsantos/rubocop-munra/blob/main/docs/modules/ROOT/pages
-  DocumentationExtension: .adoc
+  # Published Antora site. Fragment is the cop name without a slash.
+  DocumentationBaseURL: https://ramonsantos.github.io/rubocop-munra/rubocop-munra
+  DocumentationExtension: .html
 
 Munra/FullErrorMessages:
   Enabled: true

@@ -1,0 +1,88 @@
+= Usage
+
+`rubocop-munra` is a RuboCop plugin. It adds the `Munra` department: cops for Rails application conventions used by Munra apps. It runs on Ruby 3.2.0 and newer. Defaults live in this gem. Each app turns cops on or off and overrides options in its own `.rubocop.yml`. Do not copy cop source into the app.
+
+== Enable the plugin
+
+In the app's `.rubocop.yml`:
+
+[source,yaml]
+----
+plugins:
+  - rubocop-munra
+----
+
+== Department and cop switches
+
+Disable the whole department:
+
+[source,yaml]
+----
+Munra:
+  Enabled: false
+----
+
+Disable one cop and keep the rest:
+
+[source,yaml]
+----
+Munra/NoLeadingDot:
+  Enabled: false
+----
+
+Run a single cop while you adopt it:
+
+[source,bash]
+----
+bundle exec rubocop --only Munra/NoLeadingDot
+----
+
+Ignore it in one file:
+
+[source,ruby]
+----
+# rubocop:disable Munra/NoLeadingDot
+chain
+  .call
+# rubocop:enable Munra/NoLeadingDot
+----
+
+== Limit where a cop runs
+
+`Include` and `Exclude` are relative to the app, not to this gem.
+
+[source,yaml]
+----
+Munra/NoLeadingDot:
+  Include:
+    - app/**/*.rb
+  Exclude:
+    - db/schema.rb
+    - vendor/**/*
+----
+
+`Include` replaces the cop's default include list when you set it. `Exclude` is merged with the default excludes. Prefer `Exclude` when you only want to skip a few paths.
+
+== Override cop options
+
+Domain values (attribute names, superclasses, allowed files) are keys in `config/default.yml`, not constants inside the cop. Override the keys you need. Omitted keys keep the gem default.
+
+[source,yaml]
+----
+Munra/SomeCop:
+  Enabled: true
+  SomeOption: value
+----
+
+The generated cop page lists every key, its type, and the default. Read xref:cops_munra.adoc[Munra cops] before inventing a key. Unknown keys are reported by RuboCop as configuration errors.
+
+== Cop reference
+
+Cop behavior is documented on the cop class (`@example` in the source) and generated into AsciiDoc. Regenerate after changing a cop comment or `config/default.yml`:
+
+[source,bash]
+----
+bundle exec rake generate_cops_documentation
+----
+
+Do not edit `cops_munra.adoc` by hand. `DocumentationBaseURL` in `config/default.yml` is the prefix RuboCop uses for "see documentation" links; it points at this published site. `DocumentationExtension` is `.html`.
