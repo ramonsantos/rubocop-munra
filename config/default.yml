@@ -48,6 +48,9 @@ Munra/NamedSubjectLayout:
 Munra/NoHumanAttributeName:
   Enabled: true
 
+Munra/NoInlineValidation:
+  Enabled: true
+
 Munra/NoLeadingDot:
   Enabled: true
 
@@ -59,6 +62,12 @@ Munra/NoSpecMethod:
 
 Munra/NoTransactionExit:
   Enabled: true
+
+Munra/ServiceObject:
+  Enabled: true
+  ExpectedSuffix: Service
+  ExpectedSuperclass: ApplicationService
+  RequirePrivateCall: true
 
 Munra/SuccessErrorSiblings:
   Enabled: true
