@@ -10,3 +10,6 @@ Munra/LetLayout:
 
 Munra/NoHumanAttributeName:
   Enabled: true
+
+Munra/NoLeadingDot:
+  Enabled: true

@@ -19,83 +19,7 @@
 | -
 |===
 
-Enforces blank lines and ordering for single-line versus multi-line `let` blocks.
-
-Single-line `let` declarations stay together without blank lines between them,
-and they come before multi-line `let` blocks. A multi-line `let` has a blank
-line before and after it. The blank line before it is unnecessary when the
-previous line is empty or already opens the surrounding block.
-
-[#examples-munraletlayout]
-=== Examples
-
-[#single-line-lets-stay-together-munraletlayout]
-==== Single-line lets stay together
-
-[source,ruby]
-----
-# bad
-RSpec.describe Foo do
-  let(:name) { 'Ada' }
-
-  let(:role) { 'admin' }
-end
-
-# good
-RSpec.describe Foo do
-  let(:name) { 'Ada' }
-  let(:role) { 'admin' }
-end
-----
-
-[#multi-line-lets-are-surrounded-by-blank-lines-munraletlayout]
-==== Multi-line lets are surrounded by blank lines
-
-[source,ruby]
-----
-# bad
-RSpec.describe Foo do
-  let(:name) { 'Ada' }
-  let(:profile) do
-    { role: 'admin' }
-  end
-end
-
-# good
-RSpec.describe Foo do
-  let(:name) { 'Ada' }
-
-  let(:profile) do
-    { role: 'admin' }
-  end
-
-end
-----
-
-[#single-line-lets-come-before-multi-line-lets-munraletlayout]
-==== Single-line lets come before multi-line lets
-
-[source,ruby]
-----
-# bad
-RSpec.describe Foo do
-  let(:profile) do
-    { role: 'admin' }
-  end
-
-  let(:name) { 'Ada' }
-end
-
-# good
-RSpec.describe Foo do
-  let(:name) { 'Ada' }
-
-  let(:profile) do
-    { role: 'admin' }
-  end
-
-end
-----
+No documentation
 
 [#munranohumanattributename]
 == Munra/NoHumanAttributeName
@@ -110,16 +34,33 @@ end
 | -
 |===
 
-Prefer `I18n.t('activerecord.attributes...')` over `human_attribute_name`.
+No documentation
 
-[#examples-munranohumanattributename]
+[#munranoleadingdot]
+== Munra/NoLeadingDot
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Flags a method chain broken with a leading dot.
+
+[#examples-munranoleadingdot]
 === Examples
 
 [source,ruby]
 ----
 # bad
-Student.human_attribute_name(:name)
+user
+  .name
 
 # good
-I18n.t('activerecord.attributes.student.name')
+user.
+  name
 ----

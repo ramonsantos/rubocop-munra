@@ -10,6 +10,7 @@ describe 'loading rubocop-munra' do
     assert(RuboCop::Cop::Munra::TransactionBlockMixin)
     assert(RuboCop::Cop::Munra::LetLayout)
     assert(RuboCop::Cop::Munra::NoHumanAttributeName)
+    assert(RuboCop::Cop::Munra::NoLeadingDot)
     assert(RuboCop::Munra::Plugin)
   end
 
@@ -24,6 +25,7 @@ describe 'loading rubocop-munra' do
       assert(subject.dig('Munra', 'DocumentationExtension'))
       assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NoHumanAttributeName', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/NoLeadingDot', 'Enabled'))
     end
   end
 end
