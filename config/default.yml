@@ -22,3 +22,6 @@ Munra/NoSpecMethod:
 
 Munra/NoTransactionExit:
   Enabled: true
+
+Munra/SuccessErrorSiblings:
+  Enabled: true
