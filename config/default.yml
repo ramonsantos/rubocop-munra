@@ -16,3 +16,6 @@ Munra/NoLeadingDot:
 
 Munra/NoSpecMethod:
   Enabled: true
+
+Munra/NoTransactionExit:
+  Enabled: true
