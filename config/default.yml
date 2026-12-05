@@ -28,6 +28,12 @@ Munra/EmailFormat:
   Validator: EmailFormatValidator
   DeviseSkipModule: validatable
 
+Munra/FlashSuccessLocaleName:
+  Enabled: true
+  RequiredInterpolation: "%{name}"
+  SectionKey: controllers
+  EntryKey: success
+
 Munra/FullErrorMessages:
   Enabled: true
 
