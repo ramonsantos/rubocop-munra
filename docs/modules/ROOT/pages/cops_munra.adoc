@@ -5,3 +5,37 @@
 ////
 
 = Munra
+
+[#munranospecmethod]
+== Munra/NoSpecMethod
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Disallows `def` in a spec.
+
+Use `let` or a helper instead of defining a method in the spec file.
+
+[#examples-munranospecmethod]
+=== Examples
+
+[source,ruby]
+----
+# bad
+def helper
+end
+
+# bad
+def self.helper
+end
+
+# good
+let(:user) { build_user }
+----
