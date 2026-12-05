@@ -5,3 +5,54 @@
 ////
 
 = Munra
+
+[#munranamedsubjectlayout]
+== Munra/NamedSubjectLayout
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Named `subject` must be the first declaration in its example group;
+do not repeat the subject body inline inside `expect`.
+
+[#examples-munranamedsubjectlayout]
+=== Examples
+
+[source,ruby]
+----
+# bad
+RSpec.describe FooService do
+  let(:name) { 'x' }
+  subject(:result) { described_class.call(name:) }
+end
+
+# bad
+RSpec.describe FooService do
+  subject { described_class.call }
+end
+
+# bad
+RSpec.describe FooService do
+  subject(:result) { described_class.call(name: 'x') }
+
+  it 'works' do
+    expect(described_class.call(name: 'x')).to be(true)
+  end
+end
+
+# good
+RSpec.describe FooService do
+  subject(:result) { described_class.call(name: 'x') }
+
+  it 'works' do
+    expect(result).to be(true)
+  end
+end
+----
