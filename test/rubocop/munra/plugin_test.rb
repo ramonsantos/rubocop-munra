@@ -11,9 +11,9 @@ describe RuboCop::Munra::Plugin do
     let(:about) { subject.about }
 
     it 'names the gem and its version' do
+      assert_includes(about.description, 'Rails application conventions')
       assert_equal('rubocop-munra', about.name)
       assert_equal(RuboCop::Munra::STRING, about.version)
-      assert_includes(about.description, 'Rails application conventions')
     end
   end
 
@@ -35,10 +35,10 @@ describe RuboCop::Munra::Plugin do
     subject { RuboCop::Munra::Plugin.new.rules(nil) }
 
     it 'points at config/default.yml' do
-      assert_equal(:path, subject.type)
       assert_equal(:rubocop, subject.config_format)
-      assert_path_exists(subject.value.to_s)
+      assert_equal(:path, subject.type)
       assert(subject.value.to_s.end_with?('config/default.yml'))
+      assert_path_exists(subject.value.to_s)
     end
   end
 end

@@ -64,9 +64,9 @@ describe RuboCop::Cop::Munra::TransactionBlockMixin do
       let(:skipped) { find_node('record.transaction { next }', :next) }
 
       it 'flags the exit and finds that transaction' do
+        assert_equal(:block, subject.direct_transaction_block_for(returned).type)
         assert(subject.exit_in_direct_transaction_body?(returned))
         assert(subject.exit_in_direct_transaction_body?(skipped))
-        assert_equal(:block, subject.direct_transaction_block_for(returned).type)
       end
     end
 
@@ -79,10 +79,10 @@ describe RuboCop::Cop::Munra::TransactionBlockMixin do
       end
 
       it 'ignores it' do
-        refute(subject.exit_in_direct_transaction_body?(outside))
-        refute(subject.exit_in_direct_transaction_body?(nested))
-        refute(subject.exit_in_direct_transaction_body?(call))
         assert_nil(subject.direct_transaction_block_for(outside))
+        refute(subject.exit_in_direct_transaction_body?(call))
+        refute(subject.exit_in_direct_transaction_body?(nested))
+        refute(subject.exit_in_direct_transaction_body?(outside))
       end
     end
   end

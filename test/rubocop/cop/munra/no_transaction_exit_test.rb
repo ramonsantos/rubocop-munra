@@ -2,30 +2,61 @@
 
 require 'test_helper'
 
-class NoTransactionExitTest < Minitest::Test
-  COP = RuboCop::Cop::Munra::NoTransactionExit
-
-  def test_registers_offense_for_return
-    source = "ApplicationRecord.transaction do\n  return false\nend\n"
-    offenses = inspect_cop(COP, source, 'app/models/foo.rb')
-
-    assert_equal(1, offenses.size)
-    assert_equal(format(COP::MSG, keyword: :return), offenses.first.message)
+describe RuboCop::Cop::Munra::NoTransactionExit do
+  subject do
+    inspect_cop(RuboCop::Cop::Munra::NoTransactionExit, source, 'app/models/foo.rb')
   end
 
-  def test_registers_offense_for_next
-    source = "record.with_lock do\n  next if skip?\nend\n"
-    offenses = inspect_cop(COP, source, 'app/models/foo.rb')
+  context 'when return is used inside a transaction block' do
+    let(:source) do
+      <<~RUBY
+        ApplicationRecord.transaction do
+          return false
+        end
+      RUBY
+    end
 
-    assert_equal(1, offenses.size)
-    assert_equal(format(COP::MSG, keyword: :next), offenses.first.message)
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(
+        format(RuboCop::Cop::Munra::NoTransactionExit::MSG, keyword: :return),
+        subject.first.message
+      )
+    end
   end
 
-  def test_allows_exit_outside_or_nested_in_another_block
-    source = "def finish\n  return false\nend\n" \
-             "ApplicationRecord.transaction do\n  items.each { return false }\nend\n"
-    offenses = inspect_cop(COP, source, 'app/models/foo.rb')
+  context 'when next is used inside a with_lock block' do
+    let(:source) do
+      <<~RUBY
+        record.with_lock do
+          next if skip?
+        end
+      RUBY
+    end
 
-    assert_empty(offenses)
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(
+        format(RuboCop::Cop::Munra::NoTransactionExit::MSG, keyword: :next),
+        subject.first.message
+      )
+    end
+  end
+
+  context 'when return is outside the transaction or nested in another block' do
+    let(:source) do
+      <<~RUBY
+        def finish
+          return false
+        end
+        ApplicationRecord.transaction do
+          items.each { return false }
+        end
+      RUBY
+    end
+
+    it 'registers nothing' do
+      assert_empty(subject)
+    end
   end
 end
