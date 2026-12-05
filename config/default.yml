@@ -7,3 +7,6 @@ Munra:
 
 Munra/LetLayout:
   Enabled: true
+
+Munra/NoHumanAttributeName:
+  Enabled: true

@@ -9,6 +9,7 @@ describe 'loading rubocop-munra' do
     assert(RuboCop::Cop::Munra::RSpecHelpers)
     assert(RuboCop::Cop::Munra::TransactionBlockMixin)
     assert(RuboCop::Cop::Munra::LetLayout)
+    assert(RuboCop::Cop::Munra::NoHumanAttributeName)
     assert(RuboCop::Munra::Plugin)
   end
 
@@ -17,11 +18,12 @@ describe 'loading rubocop-munra' do
 
     let(:path) { RuboCop::Munra::Plugin.new.rules(nil).value }
 
-    it 'enables the Munra department and LetLayout' do
+    it 'enables the Munra department and registered cops' do
       assert_equal(true, subject.dig('Munra', 'Enabled'))
       assert(subject.dig('Munra', 'DocumentationBaseURL'))
       assert(subject.dig('Munra', 'DocumentationExtension'))
       assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/NoHumanAttributeName', 'Enabled'))
     end
   end
 end
