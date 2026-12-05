@@ -29,6 +29,10 @@ The published gem must run on every Ruby from 3.2.0 upward. Do not use syntax or
 
 `lib/rubocop/cop/munra.rb` `require`s every file in `munra/` in alphabetical order. Helpers use the `00_` prefix so they load before cops. Do not edit the loader when adding a cop.
 
+Keep `Munra/<CopName>` entries in `config/default.yml` in alphabetical order by cop name. Whenever a cop is added or removed, leave the remaining declarations sorted among themselves.
+
+The generated `docs/modules/ROOT/pages/cops_munra.adoc` must list cops in alphabetical order by name as well. After adding or removing a cop, regenerate the reference and confirm the sections stay sorted.
+
 ## After every change
 
 Run both, and do not finish while either fails:
@@ -45,11 +49,13 @@ bundle exec rake test
 ## Tests
 
 - Write examples with Minitest's spec DSL: `describe`, `context`, `let`, `subject`, and `it` (`test/test_helper.rb`). Do not add examples as `def test_*` methods. `context` groups a condition. `subject` is the object under test. `let` holds the other values an example needs.
+- Do not leave a bare `it` as a sibling of a nested `describe` / `context`. Wrap that example in its own `context` (preferred) or `describe` so every `it` sits under a grouping block.
 - Prefer `let` (and `subject`) over local variables inside `it` blocks. If a value is assigned and then used in assertions, move it to a `let` on the surrounding `describe` / `context`. Keep a local only when it cannot live in `let` (for example a path bound inside `Dir.mktmpdir`).
 - One spec file per implementation class. A cop `Munra/NoLeadingDot` is specified in `test/rubocop/cop/munra/no_leading_dot_test.rb`. A mixin or plugin class gets its own file; do not fold several classes into one unrelated spec.
 - Prefer unit tests that call the class directly. Build real AST with `parse_source` / `inspect_cop` (`test/test_helper.rb`) and real config objects. Also keep integration coverage for plugin loading and the default config file.
 - Do not use mocks, stubs, or spies unless the dependency cannot be constructed in-process (network, clock, process). A small `Struct` for a LintRoller context is not a mock. Do not stub RuboCop, the file system, or the class under test.
 - Assert the behavior of the implementation: offenses, config keys, and return values. Do not assert private call sequences.
+- Within an `it`, keep comparable assertions in alphabetical order: constant paths by full namespace and class name, config dig keys and similar string identifiers by the key being asserted. Sort each homogeneous list among itself (for example department options together, then cop names together).
 - Cop tests go through `inspect_cop`. Pass `cop_config` when the example depends on an override.
 
 ## Documentation
@@ -64,12 +70,12 @@ When a cop, its comment, or `config/default.yml` changes, regenerate the referen
 bundle exec rake generate_cops_documentation
 ```
 
-Do not hand-edit `docs/modules/ROOT/pages/cops_munra.adoc` or `docs/modules/ROOT/pages/cops.adoc`. Update `docs/usage.md` when install or configuration behavior changes. The guide must keep working examples of enabling the plugin, disabling a cop, `Include` / `Exclude`, and overriding options.
+Do not hand-edit `docs/modules/ROOT/pages/cops_munra.adoc` or `docs/modules/ROOT/pages/cops.adoc`. After `rake generate_cops_documentation`, the cop sections in `cops_munra.adoc` must remain in alphabetical order by cop name. Update `docs/usage.md` when install or configuration behavior changes. The guide must keep working examples of enabling the plugin, disabling a cop, `Include` / `Exclude`, and overriding options.
 
 ## New cop
 
 1. Implement `lib/rubocop/cop/munra/<snake_case>.rb` with class docs and examples.
-2. Register defaults under `Munra/<CopName>` in `config/default.yml`.
+2. Register defaults under `Munra/<CopName>` in `config/default.yml`, inserted in alphabetical order among the other cops.
 3. Add `test/rubocop/cop/munra/<snake_case>_test.rb`.
 4. Run RuboCop, the full test suite (100% coverage), and `rake generate_cops_documentation`.
 5. In the consuming app, set only `Include`, `Exclude`, and overrides in `.rubocop.yml`. Do not copy the cop into the app.

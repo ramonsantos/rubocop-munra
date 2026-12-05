@@ -4,13 +4,19 @@ require 'test_helper'
 require 'yaml'
 
 describe 'loading rubocop-munra' do
-  it 'defines the helpers and the plugin' do
-    assert(RuboCop::Cop::Munra::ClassBodyHelper)
-    assert(RuboCop::Cop::Munra::RSpecHelpers)
-    assert(RuboCop::Cop::Munra::TransactionBlockMixin)
-    assert(RuboCop::Cop::Munra::NamedSubjectLayout)
-    assert(RuboCop::Cop::Munra::NoHumanAttributeName)
-    assert(RuboCop::Munra::Plugin)
+  context 'when constants are loaded' do
+    it 'defines the helpers and the plugin' do
+      assert(RuboCop::Cop::Munra::ClassBodyHelper)
+      assert(RuboCop::Cop::Munra::LetLayout)
+      assert(RuboCop::Cop::Munra::NamedSubjectLayout)
+      assert(RuboCop::Cop::Munra::NoHumanAttributeName)
+      assert(RuboCop::Cop::Munra::NoLeadingDot)
+      assert(RuboCop::Cop::Munra::NoSpecMethod)
+      assert(RuboCop::Cop::Munra::NoTransactionExit)
+      assert(RuboCop::Cop::Munra::RSpecHelpers)
+      assert(RuboCop::Cop::Munra::TransactionBlockMixin)
+      assert(RuboCop::Munra::Plugin)
+    end
   end
 
   describe 'config/default.yml' do
@@ -22,8 +28,12 @@ describe 'loading rubocop-munra' do
       assert_equal(true, subject.dig('Munra', 'Enabled'))
       assert(subject.dig('Munra', 'DocumentationBaseURL'))
       assert(subject.dig('Munra', 'DocumentationExtension'))
+      assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NamedSubjectLayout', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NoHumanAttributeName', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/NoLeadingDot', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/NoSpecMethod', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/NoTransactionExit', 'Enabled'))
     end
   end
 end
