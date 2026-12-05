@@ -1,0 +1,26 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+require 'yaml'
+
+describe 'loading rubocop-munra' do
+  it 'defines the helpers and the plugin' do
+    assert(RuboCop::Cop::Munra::ClassBodyHelper)
+    assert(RuboCop::Cop::Munra::RSpecHelpers)
+    assert(RuboCop::Cop::Munra::TransactionBlockMixin)
+    assert(RuboCop::Munra::Plugin)
+  end
+
+  describe 'config/default.yml' do
+    subject { YAML.safe_load_file(path, permitted_classes: [], aliases: true) }
+
+    let(:path) { RuboCop::Munra::Plugin.new.rules(nil).value }
+
+    it 'enables the Munra department and no cops' do
+      assert_equal(true, subject.dig('Munra', 'Enabled'))
+      assert(subject.dig('Munra', 'DocumentationBaseURL'))
+      assert(subject.dig('Munra', 'DocumentationExtension'))
+      assert_nil(subject.keys.grep(%r{\AMunra/}).first)
+    end
+  end
+end

@@ -1,8 +1,50 @@
 AllCops:
   TargetRubyVersion: 3.2
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - bin/console
+
+Layout/LineLength:
+  Enabled: false
+
+Naming/FileName:
+  Exclude:
+    # Gem entrypoint matches the gem name, not snake_case.
+    - lib/rubocop-munra.rb
+
+Metrics/BlockLength:
+  AllowedMethods:
+    - describe
+    - context
+
+Style/ClassAndModuleChildren:
+  EnforcedStyle: compact
+  Exclude:
+    # Gemspec loads this before `require 'rubocop'`; compact style would raise.
+    - lib/rubocop/munra/version.rb
+    # Opens RuboCop::Cop::Munra so the rest of the department can stay compact.
+    - lib/rubocop/cop/munra.rb
+
+Style/MethodCallWithArgsParentheses:
+  Enabled: true
+  IncludedMacros:
+    # Minitest assertions used in this gem's specs (and likely in future cop tests).
+    - assert
+    - assert_empty
+    - assert_equal
+    - assert_includes
+    - assert_nil
+    - assert_path_exists
+    - refute
+    - refute_empty
+    - refute_equal
+    - refute_includes
+    - refute_nil
+    - refute_path_exists
 
 Style/StringLiterals:
-  EnforcedStyle: double_quotes
+  EnforcedStyle: single_quotes
 
 Style/StringLiteralsInInterpolation:
-  EnforcedStyle: double_quotes
+  EnforcedStyle: single_quotes
