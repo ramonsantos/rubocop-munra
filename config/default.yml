@@ -21,6 +21,9 @@ Munra/AdminPolicy:
     - same_account?
   AllowedResolveFiles: []
 
+Munra/BuiltinValidationOptions:
+  Enabled: true
+
 Munra/CustomValidator:
   Enabled: true
   RequiredSuperclass: ActiveModel::Validator
