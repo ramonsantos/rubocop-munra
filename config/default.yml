@@ -28,6 +28,11 @@ Munra/FlashSuccessLocaleName:
   SectionKey: controllers
   EntryKey: success
 
+Munra/FlashSuccessName:
+  Enabled: true
+  RequiredInterpolationKey: name
+  LocaleKeyFragment: success
+
 Munra/FullErrorMessages:
   Enabled: true
 

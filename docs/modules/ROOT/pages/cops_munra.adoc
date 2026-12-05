@@ -179,6 +179,51 @@ pt-BR:
 | String
 |===
 
+[#munraflashsuccessname]
+== Munra/FlashSuccessName
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+A success flash `t` / `I18n.t` call must pass the configured interpolation key.
+
+[#examples-munraflashsuccessname]
+=== Examples
+
+[source,ruby]
+----
+# bad
+redirect_to root_path, notice: t('messages.success')
+----
+
+[source,ruby]
+----
+# good
+redirect_to root_path, notice: t('messages.success', name: record.name)
+----
+
+[#configurable-attributes-munraflashsuccessname]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| RequiredInterpolationKey
+| `name`
+| String
+
+| LocaleKeyFragment
+| `success`
+| String
+|===
+
 [#munrafullerrormessages]
 == Munra/FullErrorMessages
 
