@@ -5,3 +5,41 @@
 ////
 
 = Munra
+
+[#munranotransactionexit]
+== Munra/NoTransactionExit
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Disallows `return` and `next` inside a transaction block.
+
+Abort the transaction with `raise ActiveRecord::Rollback` instead.
+
+[#examples-munranotransactionexit]
+=== Examples
+
+[source,ruby]
+----
+# bad
+ApplicationRecord.transaction do
+  return false
+end
+
+# bad
+record.with_lock do
+  next if skip?
+end
+
+# good
+ApplicationRecord.transaction do
+  raise ActiveRecord::Rollback
+end
+----
