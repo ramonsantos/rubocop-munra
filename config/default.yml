@@ -5,8 +5,20 @@ Munra:
   DocumentationBaseURL: https://ramonsantos.github.io/rubocop-munra/rubocop-munra
   DocumentationExtension: .html
 
+Munra/AdminPolicy:
+  Enabled: true
+  ExpectedSuperclass: Admin::ApplicationPolicy
+  ForbiddenMethods:
+    - new?
+    - edit?
+    - secretary?
+    - teacher?
+    - same_account?
+  AllowedResolveFiles: []
+
 Munra/FullErrorMessages:
   Enabled: true
+
 
 Munra/LetLayout:
   Enabled: true
