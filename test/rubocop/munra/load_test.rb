@@ -8,6 +8,7 @@ describe 'loading rubocop-munra' do
     it 'defines the helpers and the plugin' do
       assert(RuboCop::Cop::Munra::ClassBodyHelper)
       assert(RuboCop::Cop::Munra::LetLayout)
+      assert(RuboCop::Cop::Munra::NamedSubjectLayout)
       assert(RuboCop::Cop::Munra::NoHumanAttributeName)
       assert(RuboCop::Cop::Munra::NoLeadingDot)
       assert(RuboCop::Cop::Munra::NoSpecMethod)
@@ -28,6 +29,7 @@ describe 'loading rubocop-munra' do
       assert(subject.dig('Munra', 'DocumentationBaseURL'))
       assert(subject.dig('Munra', 'DocumentationExtension'))
       assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/NamedSubjectLayout', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NoHumanAttributeName', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NoLeadingDot', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NoSpecMethod', 'Enabled'))

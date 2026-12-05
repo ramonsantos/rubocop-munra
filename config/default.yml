@@ -8,6 +8,9 @@ Munra:
 Munra/LetLayout:
   Enabled: true
 
+Munra/NamedSubjectLayout:
+  Enabled: true
+
 Munra/NoHumanAttributeName:
   Enabled: true
 
