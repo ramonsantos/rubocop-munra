@@ -120,6 +120,63 @@ end
 | String
 |===
 
+[#munraemailformat]
+== Munra/EmailFormat
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+A model with an `email` attribute must validate it with `EmailFormatValidator`
+(unless Devise `:validatable` is enabled).
+
+[#examples-munraemailformat]
+=== Examples
+
+[source,ruby]
+----
+# bad
+class Foo < ApplicationRecord
+  validates :email, presence: true
+end
+
+# good
+class Foo < ApplicationRecord
+  validates :email, presence: true
+  validates_with EmailFormatValidator
+end
+
+# good
+class User < ApplicationRecord
+  devise :database_authenticatable, :validatable
+end
+----
+
+[#configurable-attributes-munraemailformat]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Attribute
+| `email`
+| String
+
+| Validator
+| `EmailFormatValidator`
+| String
+
+| DeviseSkipModule
+| `validatable`
+| String
+|===
+
 [#munrafullerrormessages]
 == Munra/FullErrorMessages
 
