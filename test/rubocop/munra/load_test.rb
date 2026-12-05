@@ -8,6 +8,9 @@ describe 'loading rubocop-munra' do
     assert(RuboCop::Cop::Munra::ClassBodyHelper)
     assert(RuboCop::Cop::Munra::RSpecHelpers)
     assert(RuboCop::Cop::Munra::TransactionBlockMixin)
+    assert(RuboCop::Cop::Munra::LetLayout)
+    assert(RuboCop::Cop::Munra::NoHumanAttributeName)
+    assert(RuboCop::Cop::Munra::NoLeadingDot)
     assert(RuboCop::Cop::Munra::NoSpecMethod)
     assert(RuboCop::Munra::Plugin)
   end
@@ -17,10 +20,13 @@ describe 'loading rubocop-munra' do
 
     let(:path) { RuboCop::Munra::Plugin.new.rules(nil).value }
 
-    it 'enables the Munra department and NoSpecMethod' do
+    it 'enables the Munra department and registered cops' do
       assert_equal(true, subject.dig('Munra', 'Enabled'))
       assert(subject.dig('Munra', 'DocumentationBaseURL'))
       assert(subject.dig('Munra', 'DocumentationExtension'))
+      assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/NoHumanAttributeName', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/NoLeadingDot', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NoSpecMethod', 'Enabled'))
     end
   end
