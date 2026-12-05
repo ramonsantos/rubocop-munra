@@ -57,6 +57,65 @@ end
 | String
 |===
 
+[#munraflashsuccesslocalename]
+== Munra/FlashSuccessLocaleName
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Controller flash success locale strings must include the configured interpolation.
+
+[#examples-munraflashsuccesslocalename]
+=== Examples
+
+[source,ruby]
+----
+# bad
+# config/locales/pt-BR.yml
+pt-BR:
+  controllers:
+    employees:
+      create:
+        success: "Funcionário criado com sucesso."
+----
+
+[source,ruby]
+----
+# good
+# config/locales/pt-BR.yml
+pt-BR:
+  controllers:
+    employees:
+      create:
+        success: "Funcionário %{name} criado com sucesso."
+----
+
+[#configurable-attributes-munraflashsuccesslocalename]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| RequiredInterpolation
+| `%{name}`
+| String
+
+| SectionKey
+| `controllers`
+| String
+
+| EntryKey
+| `success`
+| String
+|===
+
 [#munrafullerrormessages]
 == Munra/FullErrorMessages
 

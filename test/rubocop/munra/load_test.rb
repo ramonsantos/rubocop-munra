@@ -8,6 +8,7 @@ describe 'loading rubocop-munra' do
     it 'defines the helpers and the plugin' do
       assert(RuboCop::Cop::Munra::ClassBodyHelper)
       assert(RuboCop::Cop::Munra::CustomValidator)
+      assert(RuboCop::Cop::Munra::FlashSuccessLocaleName)
       assert(RuboCop::Cop::Munra::FullErrorMessages)
       assert(RuboCop::Cop::Munra::LetLayout)
 
@@ -34,6 +35,7 @@ describe 'loading rubocop-munra' do
       assert(subject.dig('Munra', 'DocumentationExtension'))
       assert_equal(true, subject.dig('Munra', 'Enabled'))
       assert_equal(true, subject.dig('Munra/CustomValidator', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/FlashSuccessLocaleName', 'Enabled'))
       assert_equal(true, subject.dig('Munra/FullErrorMessages', 'Enabled'))
       assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
 
