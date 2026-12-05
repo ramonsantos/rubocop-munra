@@ -2,32 +2,43 @@
 
 require 'test_helper'
 
-class PluginTest < Minitest::Test
-  Engine = Struct.new(:engine)
+describe RuboCop::Munra::Plugin do
+  subject { RuboCop::Munra::Plugin.new }
 
-  def setup
-    @plugin = RuboCop::Munra::Plugin.new
+  let(:engine) { Struct.new(:engine) }
+
+  describe '#about' do
+    let(:about) { subject.about }
+
+    it 'names the gem and its version' do
+      assert_equal('rubocop-munra', about.name)
+      assert_equal(RuboCop::Munra::STRING, about.version)
+      assert_includes(about.description, 'Rails application conventions')
+    end
   end
 
-  def test_about
-    about = @plugin.about
+  describe '#supported?' do
+    context 'when the engine is rubocop' do
+      it 'is supported' do
+        assert(subject.supported?(engine.new(:rubocop)))
+      end
+    end
 
-    assert_equal 'rubocop-munra', about.name
-    assert_equal RuboCop::Munra::STRING, about.version
-    assert_includes about.description, 'Rails application conventions'
+    context 'when the engine is something else' do
+      it 'is not supported' do
+        refute(subject.supported?(engine.new(:other)))
+      end
+    end
   end
 
-  def test_supported_only_for_rubocop
-    assert @plugin.supported?(Engine.new(:rubocop))
-    refute @plugin.supported?(Engine.new(:other))
-  end
+  describe '#rules' do
+    subject { RuboCop::Munra::Plugin.new.rules(nil) }
 
-  def test_rules_point_at_the_default_config
-    rules = @plugin.rules(nil)
-
-    assert_equal :path, rules.type
-    assert_equal :rubocop, rules.config_format
-    assert_path_exists rules.value.to_s
-    assert rules.value.to_s.end_with?('config/default.yml')
+    it 'points at config/default.yml' do
+      assert_equal(:path, subject.type)
+      assert_equal(:rubocop, subject.config_format)
+      assert_path_exists(subject.value.to_s)
+      assert(subject.value.to_s.end_with?('config/default.yml'))
+    end
   end
 end

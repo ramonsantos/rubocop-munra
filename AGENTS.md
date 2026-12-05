@@ -10,6 +10,12 @@ Do not stage or commit. Never run `git add`, `git restore --staged`, `git rm`, o
 
 Do not push unless the user asks.
 
+## Ruby
+
+Develop on Ruby 3.2.0, the oldest version this gem supports. `.ruby-version` pins rbenv to that interpreter. Before running Bundler, RuboCop, or tests, `ruby -v` must report 3.2.0.
+
+The published gem must run on every Ruby from 3.2.0 upward. Do not use syntax or standard-library behavior added after 3.2.0. Keep `required_ruby_version` at `>= 3.2.0` in the gemspec and `TargetRubyVersion: 3.2` in `.rubocop.yml`.
+
 ## Layout
 
 | Piece | Where |
@@ -38,7 +44,9 @@ bundle exec rake test
 
 ## Tests
 
-- One test class per implementation class. A cop `Munra/NoLeadingDot` gets `NoLeadingDotTest` in `test/rubocop/cop/munra/no_leading_dot_test.rb`. A mixin or plugin class gets its own test file; do not fold several classes into one unrelated test.
+- Write examples with Minitest's spec DSL: `describe`, `context`, `let`, `subject`, and `it` (`test/test_helper.rb`). Do not add examples as `def test_*` methods. `context` groups a condition. `subject` is the object under test. `let` holds the other values an example needs.
+- Prefer `let` (and `subject`) over local variables inside `it` blocks. If a value is assigned and then used in assertions, move it to a `let` on the surrounding `describe` / `context`. Keep a local only when it cannot live in `let` (for example a path bound inside `Dir.mktmpdir`).
+- One spec file per implementation class. A cop `Munra/NoLeadingDot` is specified in `test/rubocop/cop/munra/no_leading_dot_test.rb`. A mixin or plugin class gets its own file; do not fold several classes into one unrelated spec.
 - Prefer unit tests that call the class directly. Build real AST with `parse_source` / `inspect_cop` (`test/test_helper.rb`) and real config objects. Also keep integration coverage for plugin loading and the default config file.
 - Do not use mocks, stubs, or spies unless the dependency cannot be constructed in-process (network, clock, process). A small `Struct` for a LintRoller context is not a mock. Do not stub RuboCop, the file system, or the class under test.
 - Assert the behavior of the implementation: offenses, config keys, and return values. Do not assert private call sequences.

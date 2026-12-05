@@ -2,64 +2,96 @@
 
 require 'test_helper'
 
-class RSpecHelpersTest < Minitest::Test
-  class Host
-    include RuboCop::Cop::Munra::RSpecHelpers
+describe RuboCop::Cop::Munra::RSpecHelpers do
+  subject do
+    Class.new do
+      include RuboCop::Cop::Munra::RSpecHelpers
 
-    public :example_group?, :example?, :let?, :block_statement_children
+      public :example_group?, :example?, :let?, :block_statement_children
+    end.new
   end
 
-  def setup
-    @host = Host.new
-  end
-
-  def test_example_group
-    assert @host.example_group?(parse_source('describe("model") { }'))
-    assert @host.example_group?(parse_source('context("when ready") { }'))
-    refute @host.example_group?(parse_source('it("works") { }'))
-    refute @host.example_group?(parse_source('1 + 1'))
-  end
-
-  def test_example_without_receiver
-    assert @host.example?(parse_source('it("works") { }'))
-    assert @host.example?(parse_source('specify("works") { }'))
-    assert @host.example?(parse_source('example("works") { }'))
-  end
-
-  def test_example_rejects_other_nodes
-    refute @host.example?(parse_source('list.it { }'))
-    refute @host.example?(parse_source('describe("model") { }'))
-    refute @host.example?(parse_source('1 + 1'))
-  end
-
-  def test_predicates_reject_a_block_without_a_send
-    refute @host.example?(block_without_send)
-    refute @host.example_group?(block_without_send)
-    refute @host.let?(block_without_send)
-  end
-
-  def block_without_send
+  let(:block_without_send) do
     RuboCop::AST::BlockNode.new(
       :block,
       [nil, RuboCop::AST::Node.new(:args, []), nil]
     )
   end
 
-  def test_let_without_receiver
-    assert @host.let?(parse_source('let(:name) { "Ada" }'))
-    assert @host.let?(parse_source('let!(:name) { "Ada" }'))
-    refute @host.let?(parse_source('helper.let(:name) { "Ada" }'))
-    refute @host.let?(parse_source('it("works") { }'))
-    refute @host.let?(parse_source('1 + 1'))
+  describe '#example_group?' do
+    it 'accepts describe and context blocks' do
+      assert(subject.example_group?(parse_source('describe("model") { }')))
+      assert(subject.example_group?(parse_source('context("when ready") { }')))
+    end
+
+    it 'rejects an example and a non-block' do
+      refute(subject.example_group?(parse_source('it("works") { }')))
+      refute(subject.example_group?(parse_source('1 + 1')))
+    end
+
+    it 'rejects a block that has no send' do
+      refute(subject.example_group?(block_without_send))
+    end
   end
 
-  def test_block_statement_children
-    empty = parse_source('it("empty") { }')
-    single = parse_source('it("one") { 1 }')
-    several = parse_source("it(\"many\") do\n  1\n  2\nend")
+  describe '#example?' do
+    it 'accepts it, specify, and example without a receiver' do
+      assert(subject.example?(parse_source('it("works") { }')))
+      assert(subject.example?(parse_source('specify("works") { }')))
+      assert(subject.example?(parse_source('example("works") { }')))
+    end
 
-    assert_empty @host.block_statement_children(empty)
-    assert_equal 1, @host.block_statement_children(single).size
-    assert_equal 2, @host.block_statement_children(several).size
+    it 'rejects a receiver, a group, and a non-block' do
+      refute(subject.example?(parse_source('list.it { }')))
+      refute(subject.example?(parse_source('describe("model") { }')))
+      refute(subject.example?(parse_source('1 + 1')))
+    end
+
+    it 'rejects a block that has no send' do
+      refute(subject.example?(block_without_send))
+    end
+  end
+
+  describe '#let?' do
+    it 'accepts let and let! without a receiver' do
+      assert(subject.let?(parse_source('let(:name) { "Ada" }')))
+      assert(subject.let?(parse_source('let!(:name) { "Ada" }')))
+    end
+
+    it 'rejects a receiver, an example, and a non-block' do
+      refute(subject.let?(parse_source('helper.let(:name) { "Ada" }')))
+      refute(subject.let?(parse_source('it("works") { }')))
+      refute(subject.let?(parse_source('1 + 1')))
+    end
+
+    it 'rejects a block that has no send' do
+      refute(subject.let?(block_without_send))
+    end
+  end
+
+  describe '#block_statement_children' do
+    context 'when the block is empty' do
+      let(:node) { parse_source('it("empty") { }') }
+
+      it 'returns nothing' do
+        assert_empty(subject.block_statement_children(node))
+      end
+    end
+
+    context 'when the block has one statement' do
+      let(:node) { parse_source('it("one") { 1 }') }
+
+      it 'returns the only statement' do
+        assert_equal(1, subject.block_statement_children(node).size)
+      end
+    end
+
+    context 'when the block has several statements' do
+      let(:node) { parse_source("it(\"many\") do\n  1\n  2\nend") }
+
+      it 'returns each statement' do
+        assert_equal(2, subject.block_statement_children(node).size)
+      end
+    end
   end
 end

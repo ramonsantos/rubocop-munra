@@ -1,6 +1,6 @@
 # Using rubocop-munra
 
-`rubocop-munra` is a RuboCop plugin. It adds the `Munra` department: cops for Rails application conventions used by Munra apps. Defaults live in this gem. Each app turns cops on or off and overrides options in its own `.rubocop.yml`. Do not copy cop source into the app.
+`rubocop-munra` is a RuboCop plugin. It adds the `Munra` department: cops for Rails application conventions used by Munra apps. It runs on Ruby 3.2.0 and newer. Defaults live in this gem. Each app turns cops on or off and overrides options in its own `.rubocop.yml`. Do not copy cop source into the app.
 
 ## Install
 

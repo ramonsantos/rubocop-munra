@@ -2,6 +2,8 @@
 
 Custom RuboCop cops (department `Munra`) for Rails application conventions.
 
+Requires Ruby 3.2.0 or newer.
+
 ## Installation
 
 ```ruby
@@ -29,6 +31,8 @@ Configuration examples, `Include` / `Exclude`, and option overrides: [docs/usage
 Per-cop reference (generated from the cop sources): [docs/modules/ROOT/pages/cops_munra.adoc](docs/modules/ROOT/pages/cops_munra.adoc).
 
 ## Development
+
+Development uses Ruby 3.2.0 (`.ruby-version`). The gem stays compatible with every Ruby from that version upward.
 
 ```bash
 bundle install
