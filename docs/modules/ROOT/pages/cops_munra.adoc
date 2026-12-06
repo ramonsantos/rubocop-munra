@@ -226,6 +226,65 @@ end
 | String
 |===
 
+[#munradigitsonlyattributes]
+== Munra/DigitsOnlyAttributes
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Digit attributes must use `normalizes_digits_only` instead of hand-written
+`before_validation` callbacks.
+
+When a model validates a configured digit attribute (`cpf`, `phone`,
+`address_zip_code` by default), it must also call the configured normalizer
+method for that attribute. Manual `before_validation :normalize_*` callbacks
+are flagged as well.
+
+[#examples-munradigitsonlyattributes]
+=== Examples
+
+[source,ruby]
+----
+# bad
+class Foo < ApplicationRecord
+  validates :cpf, presence: true
+  before_validation :normalize_cpf
+end
+
+# bad
+class Foo < ApplicationRecord
+  validates :cpf, presence: true
+end
+
+# good
+class Foo < ApplicationRecord
+  validates :cpf, presence: true
+  normalizes_digits_only :cpf
+end
+----
+
+[#configurable-attributes-munradigitsonlyattributes]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Attributes
+| `cpf`, `phone`, `address_zip_code`
+| Array
+
+| NormalizerMethod
+| `normalizes_digits_only`
+| String
+|===
+
 [#munraemailformat]
 == Munra/EmailFormat
 

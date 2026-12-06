@@ -64,6 +64,14 @@ Munra/CustomValidator:
   ForbiddenSuperclassPattern: EachValidator
   RequiredMethod: validate
 
+Munra/DigitsOnlyAttributes:
+  Enabled: true
+  Attributes:
+    - cpf
+    - phone
+    - address_zip_code
+  NormalizerMethod: normalizes_digits_only
+
 Munra/EmailFormat:
   Description: Email attributes use EmailFormatValidator and skip Devise validatable.
   Enabled: true
