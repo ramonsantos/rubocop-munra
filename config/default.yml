@@ -134,6 +134,9 @@ Munra/NoLeadingDot:
   Enabled: true
   VersionAdded: '0.2.0'
 
+Munra/NoMixedExampleSiblings:
+  Enabled: true
+
 Munra/NoSharedExamples:
   Description: Disallow shared examples and shared contexts.
   Enabled: true
