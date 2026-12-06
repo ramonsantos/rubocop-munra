@@ -6,6 +6,51 @@
 
 = Munra
 
+[#munraaddressfieldsorder]
+== Munra/AddressFieldsOrder
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Address fields in views must follow the configured field order.
+
+[#examples-munraaddressfieldsorder]
+=== Examples
+
+[source,ruby]
+----
+# bad
+<%= form.select :address_state, BrazilianState.options_for_select %>
+<%= render 'shared/icon_text_field', attribute: :address_zip_code %>
+<%= render 'shared/icon_text_field', attribute: :address_city %>
+----
+
+[source,ruby]
+----
+# good
+<%= render 'shared/icon_text_field', attribute: :address_zip_code %>
+<%= form.select :address_state, BrazilianState.options_for_select %>
+<%= render 'shared/icon_text_field', attribute: :address_city %>
+----
+
+[#configurable-attributes-munraaddressfieldsorder]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| OrderedFields
+| `address_zip_code`, `address_state`, `address_city`, `address_district`, `address_street`, `address_number`, `address_complement`
+| Array
+|===
+
 [#munraaddressstateselect]
 == Munra/AddressStateSelect
 
@@ -128,6 +173,53 @@ end
 | Array
 |===
 
+[#munrabrazilianstateinclusion]
+== Munra/BrazilianStateInclusion
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+`address_state` (or the configured Attribute) must validate inclusion in
+`BrazilianState::CODES` (or the configured InclusionConstant).
+
+[#examples-munrabrazilianstateinclusion]
+=== Examples
+
+[source,ruby]
+----
+# bad
+class Foo < ApplicationRecord
+  validates :address_state, presence: true
+end
+
+# good
+class Foo < ApplicationRecord
+  validates :address_state, presence: true, inclusion: { in: BrazilianState::CODES }
+end
+----
+
+[#configurable-attributes-munrabrazilianstateinclusion]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Attribute
+| `address_state`
+| String
+
+| InclusionConstant
+| `BrazilianState::CODES`
+| String
+|===
+
 [#munrabuiltinvalidationoptions]
 == Munra/BuiltinValidationOptions
 
@@ -223,6 +315,65 @@ end
 
 | RequiredMethod
 | `validate`
+| String
+|===
+
+[#munradigitsonlyattributes]
+== Munra/DigitsOnlyAttributes
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Digit attributes must use `normalizes_digits_only` instead of hand-written
+`before_validation` callbacks.
+
+When a model validates a configured digit attribute (`cpf`, `phone`,
+`address_zip_code` by default), it must also call the configured normalizer
+method for that attribute. Manual `before_validation :normalize_*` callbacks
+are flagged as well.
+
+[#examples-munradigitsonlyattributes]
+=== Examples
+
+[source,ruby]
+----
+# bad
+class Foo < ApplicationRecord
+  validates :cpf, presence: true
+  before_validation :normalize_cpf
+end
+
+# bad
+class Foo < ApplicationRecord
+  validates :cpf, presence: true
+end
+
+# good
+class Foo < ApplicationRecord
+  validates :cpf, presence: true
+  normalizes_digits_only :cpf
+end
+----
+
+[#configurable-attributes-munradigitsonlyattributes]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Attributes
+| `cpf`, `phone`, `address_zip_code`
+| Array
+
+| NormalizerMethod
+| `normalizes_digits_only`
 | String
 |===
 
@@ -541,6 +692,122 @@ end
 
 | Include
 | `+**/spec/**/*.rb+`
+| Array
+|===
+
+[#munraliteralexpectation]
+== Munra/LiteralExpectation
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Expectations must use a literal, not a formatter, `I18n.t`, or `t`.
+
+Detects forbidden formatters (configurable) and i18n helpers inside
+`expect(...)` arguments so specs assert concrete values.
+
+[#examples-munraliteralexpectation]
+=== Examples
+
+[source,ruby]
+----
+# bad
+expect(I18n.t('foo.bar')).to eq('bar')
+
+# bad
+expect(t('foo.bar')).to eq('bar')
+
+# bad
+expect(format_cpf(user.cpf)).to eq('123.456.789-00')
+
+# good
+expect(user.cpf).to eq('123.456.789-00')
+
+# good
+expect(page).to have_content('Welcome')
+----
+
+[#configurable-attributes-munraliteralexpectation]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| ForbiddenFormatters
+| `format_cpf`, `format_phone`, `format_cep`
+| Array
+|===
+
+[#munramodelspecstructure]
+== Munra/ModelSpecStructure
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Enforce model spec sections `associations`, `validations`, and `scopes`
+in that order, with the expected wrappers and association context names.
+
+rubocop:disable-next Metrics/ClassLength
+
+[#examples-munramodelspecstructure]
+=== Examples
+
+[source,ruby]
+----
+# bad
+RSpec.describe Foo, type: :model do
+  describe 'scopes' do
+  end
+end
+
+# bad
+RSpec.describe Foo, type: :model do
+  context 'validations' do
+  end
+
+  context 'associations' do
+  end
+end
+
+# good
+RSpec.describe Foo, type: :model do
+  context 'associations' do
+    context 'when belong_to' do
+    end
+  end
+
+  context 'validations' do
+  end
+
+  context 'scopes' do
+    describe '.active' do
+    end
+  end
+end
+----
+
+[#configurable-attributes-munramodelspecstructure]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| OrderedSections
+| `associations`, `validations`, `scopes`
 | Array
 |===
 
@@ -964,6 +1231,107 @@ end
 | Array
 |===
 
+[#munraoneexamplepercontext]
+== Munra/OneExamplePerContext
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Allow only one `it` / `specify` per `describe` / `context`.
+
+Wrap additional examples in their own grouping blocks.
+
+[#examples-munraoneexamplepercontext]
+=== Examples
+
+[source,ruby]
+----
+# bad
+RSpec.describe Foo do
+  context 'when foo' do
+    it 'does one thing' do
+    end
+
+    it 'does another thing' do
+    end
+  end
+end
+
+# good
+RSpec.describe Foo do
+  context 'when foo' do
+    context 'when doing one thing' do
+      it 'does one thing' do
+      end
+    end
+
+    context 'when doing another thing' do
+      it 'does another thing' do
+      end
+    end
+  end
+end
+
+# good
+RSpec.describe Foo do
+  context 'when foo' do
+    it 'does one thing' do
+    end
+  end
+end
+----
+
+[#munrapolicyblankdeny]
+== Munra/PolicyBlankDeny
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Flags `return true` when a configured blank attribute guard is present — blank must deny.
+
+[#examples-munrapolicyblankdeny]
+=== Examples
+
+[source,ruby]
+----
+# bad
+return true if record.account_id.blank?
+
+# bad
+return true unless record.employee_id.present?
+
+# good
+return false if record.account_id.blank?
+
+# good
+return true if same_account?
+----
+
+[#configurable-attributes-munrapolicyblankdeny]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| BlankAttributes
+| `account_id`, `employee_id`
+| Array
+|===
+
 [#munraserviceobject]
 == Munra/ServiceObject
 
@@ -1114,3 +1482,36 @@ end
 | `when success`, `when error`
 | Array
 |===
+
+[#munravalidationsbeforecallbacks]
+== Munra/ValidationsBeforeCallbacks
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Require `validates` / `validates_with` before ActiveRecord callbacks.
+
+[#examples-munravalidationsbeforecallbacks]
+=== Examples
+
+[source,ruby]
+----
+# bad
+class Foo < ApplicationRecord
+  before_validation :strip_name
+  validates :name, presence: true
+end
+
+# good
+class Foo < ApplicationRecord
+  validates :name, presence: true
+  before_validation :strip_name
+end
+----
