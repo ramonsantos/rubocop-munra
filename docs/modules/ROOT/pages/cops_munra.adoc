@@ -6,6 +6,51 @@
 
 = Munra
 
+[#munraaddressfieldsorder]
+== Munra/AddressFieldsOrder
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Address fields in views must follow the configured field order.
+
+[#examples-munraaddressfieldsorder]
+=== Examples
+
+[source,ruby]
+----
+# bad
+<%= form.select :address_state, BrazilianState.options_for_select %>
+<%= render 'shared/icon_text_field', attribute: :address_zip_code %>
+<%= render 'shared/icon_text_field', attribute: :address_city %>
+----
+
+[source,ruby]
+----
+# good
+<%= render 'shared/icon_text_field', attribute: :address_zip_code %>
+<%= form.select :address_state, BrazilianState.options_for_select %>
+<%= render 'shared/icon_text_field', attribute: :address_city %>
+----
+
+[#configurable-attributes-munraaddressfieldsorder]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| OrderedFields
+| `address_zip_code`, `address_state`, `address_city`, `address_district`, `address_street`, `address_number`, `address_complement`
+| Array
+|===
+
 [#munraaddressstateselect]
 == Munra/AddressStateSelect
 
