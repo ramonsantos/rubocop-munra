@@ -3,43 +3,53 @@
 require 'test_helper'
 
 describe 'loading rubocop-munra' do
-  context 'when helper constants are loaded' do
-    it 'defines the helpers and the plugin' do
-      assert(RuboCop::Cop::Munra::BodyStatements)
-      assert(RuboCop::Cop::Munra::ClassBodyHelper)
-      assert(RuboCop::Cop::Munra::RSpecHelpers)
-      assert(RuboCop::Cop::Munra::TransactionBlockMixin)
-      assert(RuboCop::Munra::Plugin)
+  context 'when constants are loaded' do
+    context 'when helper constants are defined' do
+      it 'defines the helpers and the plugin' do
+        assert(RuboCop::Cop::Munra::BodyStatements)
+        assert(RuboCop::Cop::Munra::ClassBodyHelper)
+        assert(RuboCop::Cop::Munra::RSpecHelpers)
+        assert(RuboCop::Cop::Munra::TransactionBlockMixin)
+        assert(RuboCop::Munra::Plugin)
+      end
     end
-  end
 
-  context 'when cop constants are loaded' do
-    it 'defines each registered Munra cop' do
-      assert(RuboCop::Cop::Munra::AddressFieldsOrder)
-      assert(RuboCop::Cop::Munra::AddressStateSelect)
-      assert(RuboCop::Cop::Munra::AdminPolicy)
-      assert(RuboCop::Cop::Munra::BrazilianStateInclusion)
-      assert(RuboCop::Cop::Munra::BuiltinValidationOptions)
-      assert(RuboCop::Cop::Munra::CustomValidator)
-      assert(RuboCop::Cop::Munra::EmailFormat)
-      assert(RuboCop::Cop::Munra::FlashSuccessLocaleName)
-      assert(RuboCop::Cop::Munra::FlashSuccessName)
-      assert(RuboCop::Cop::Munra::FullErrorMessages)
-      assert(RuboCop::Cop::Munra::LetLayout)
-      assert(RuboCop::Cop::Munra::NamedSubjectLayout)
-      assert(RuboCop::Cop::Munra::NoCurrentDateInSystemSpec)
-      assert(RuboCop::Cop::Munra::NoHumanAttributeName)
-      assert(RuboCop::Cop::Munra::NoInlineValidation)
-      assert(RuboCop::Cop::Munra::NoLeadingDot)
-      assert(RuboCop::Cop::Munra::NoMixedExampleSiblings)
-      assert(RuboCop::Cop::Munra::NoSharedExamples)
-      assert(RuboCop::Cop::Munra::NoSpecMethod)
-      assert(RuboCop::Cop::Munra::NoTransactionExit)
-      assert(RuboCop::Cop::Munra::OneExamplePerContext)
-      assert(RuboCop::Cop::Munra::PolicyBlankDeny)
-      assert(RuboCop::Cop::Munra::ServiceObject)
-      assert(RuboCop::Cop::Munra::SuccessErrorSiblings)
-      assert(RuboCop::Cop::Munra::ValidationsBeforeCallbacks)
+    context 'when Munra cop constants are defined' do
+      context 'for early alphabet cops' do
+        it 'defines those Munra cops' do
+          assert(RuboCop::Cop::Munra::AddressFieldsOrder)
+          assert(RuboCop::Cop::Munra::AddressStateSelect)
+          assert(RuboCop::Cop::Munra::AdminPolicy)
+          assert(RuboCop::Cop::Munra::BrazilianStateInclusion)
+          assert(RuboCop::Cop::Munra::BuiltinValidationOptions)
+          assert(RuboCop::Cop::Munra::CustomValidator)
+          assert(RuboCop::Cop::Munra::DigitsOnlyAttributes)
+          assert(RuboCop::Cop::Munra::EmailFormat)
+          assert(RuboCop::Cop::Munra::FlashSuccessLocaleName)
+          assert(RuboCop::Cop::Munra::FlashSuccessName)
+          assert(RuboCop::Cop::Munra::FullErrorMessages)
+          assert(RuboCop::Cop::Munra::LetLayout)
+          assert(RuboCop::Cop::Munra::NamedSubjectLayout)
+        end
+      end
+
+      context 'for later alphabet cops' do
+        it 'defines those Munra cops' do
+          assert(RuboCop::Cop::Munra::NoCurrentDateInSystemSpec)
+          assert(RuboCop::Cop::Munra::NoHumanAttributeName)
+          assert(RuboCop::Cop::Munra::NoInlineValidation)
+          assert(RuboCop::Cop::Munra::NoLeadingDot)
+          assert(RuboCop::Cop::Munra::NoMixedExampleSiblings)
+          assert(RuboCop::Cop::Munra::NoSharedExamples)
+          assert(RuboCop::Cop::Munra::NoSpecMethod)
+          assert(RuboCop::Cop::Munra::NoTransactionExit)
+          assert(RuboCop::Cop::Munra::OneExamplePerContext)
+          assert(RuboCop::Cop::Munra::PolicyBlankDeny)
+          assert(RuboCop::Cop::Munra::ServiceObject)
+          assert(RuboCop::Cop::Munra::SuccessErrorSiblings)
+          assert(RuboCop::Cop::Munra::ValidationsBeforeCallbacks)
+        end
+      end
     end
   end
 
@@ -48,7 +58,7 @@ describe 'loading rubocop-munra' do
 
     let(:path) { RuboCop::Munra::Plugin.new.rules(nil).value }
 
-    context 'when checking department defaults' do
+    context 'when reading department options' do
       it 'enables the Munra department' do
         assert(subject.dig('Munra', 'DocumentationBaseURL'))
         assert(subject.dig('Munra', 'DocumentationExtension'))
@@ -56,37 +66,45 @@ describe 'loading rubocop-munra' do
       end
     end
 
-    context 'when checking registered cops' do
-      it 'enables each Munra cop' do
-        assert_equal(true, subject.dig('Munra/AddressFieldsOrder', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/AddressStateSelect', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/AdminPolicy', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/BrazilianStateInclusion', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/BuiltinValidationOptions', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/CustomValidator', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/EmailFormat', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/FlashSuccessLocaleName', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/FlashSuccessName', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/FullErrorMessages', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/NamedSubjectLayout', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/NoCurrentDateInSystemSpec', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/NoHumanAttributeName', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/NoInlineValidation', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/NoLeadingDot', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/NoMixedExampleSiblings', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/NoSharedExamples', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/NoSpecMethod', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/NoTransactionExit', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/OneExamplePerContext', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/PolicyBlankDeny', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/ServiceObject', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/SuccessErrorSiblings', 'Enabled'))
-        assert_equal(true, subject.dig('Munra/ValidationsBeforeCallbacks', 'Enabled'))
+    context 'when reading registered cop Enabled flags' do
+      context 'for early alphabet cops' do
+        it 'enables those registered cops' do
+          assert_equal(true, subject.dig('Munra/AddressFieldsOrder', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/AddressStateSelect', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/AdminPolicy', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/BrazilianStateInclusion', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/BuiltinValidationOptions', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/CustomValidator', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/DigitsOnlyAttributes', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/EmailFormat', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/FlashSuccessLocaleName', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/FlashSuccessName', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/FullErrorMessages', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/NamedSubjectLayout', 'Enabled'))
+        end
+      end
+
+      context 'for later alphabet cops' do
+        it 'enables those registered cops' do
+          assert_equal(true, subject.dig('Munra/NoCurrentDateInSystemSpec', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/NoHumanAttributeName', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/NoInlineValidation', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/NoLeadingDot', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/NoMixedExampleSiblings', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/NoSharedExamples', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/NoSpecMethod', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/NoTransactionExit', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/OneExamplePerContext', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/PolicyBlankDeny', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/ServiceObject', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/SuccessErrorSiblings', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/ValidationsBeforeCallbacks', 'Enabled'))
+        end
       end
     end
 
-    context 'when checking scoped cop defaults' do
+    context 'when reading scoped cop defaults' do
       it 'sets VersionAdded and Include defaults for scoped cops' do
         assert_equal('0.2.0', subject.dig('Munra/NoSpecMethod', 'VersionAdded'))
         assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NoSpecMethod', 'Include'))
