@@ -134,6 +134,13 @@ Munra/LiteralExpectation:
     - format_phone
     - format_cep
 
+Munra/ModelSpecStructure:
+  Enabled: true
+  OrderedSections:
+    - associations
+    - validations
+    - scopes
+
 Munra/NamedSubjectLayout:
   Description: Named subject must be first; do not repeat its body in expect.
   Enabled: true

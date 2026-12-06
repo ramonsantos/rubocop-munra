@@ -745,6 +745,72 @@ expect(page).to have_content('Welcome')
 | Array
 |===
 
+[#munramodelspecstructure]
+== Munra/ModelSpecStructure
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Enforce model spec sections `associations`, `validations`, and `scopes`
+in that order, with the expected wrappers and association context names.
+
+rubocop:disable-next Metrics/ClassLength
+
+[#examples-munramodelspecstructure]
+=== Examples
+
+[source,ruby]
+----
+# bad
+RSpec.describe Foo, type: :model do
+  describe 'scopes' do
+  end
+end
+
+# bad
+RSpec.describe Foo, type: :model do
+  context 'validations' do
+  end
+
+  context 'associations' do
+  end
+end
+
+# good
+RSpec.describe Foo, type: :model do
+  context 'associations' do
+    context 'when belong_to' do
+    end
+  end
+
+  context 'validations' do
+  end
+
+  context 'scopes' do
+    describe '.active' do
+    end
+  end
+end
+----
+
+[#configurable-attributes-munramodelspecstructure]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| OrderedSections
+| `associations`, `validations`, `scopes`
+| Array
+|===
+
 [#munranamedsubjectlayout]
 == Munra/NamedSubjectLayout
 
