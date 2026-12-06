@@ -8,8 +8,11 @@ Gem::Specification.new do |spec|
   spec.authors = ['ramonsantos']
   spec.email = ['ramonsantos.pe@gmail.com']
 
-  spec.summary = 'RuboCop cops for Rails application conventions (Munra department).'
-  spec.description = spec.summary
+  spec.summary = 'RuboCop plugin with Munra cops for Rails application conventions.'
+  spec.description =
+    'Custom RuboCop Munra cops for Rails conventions: models and validations, policies, ' \
+    'service objects, RSpec layout, ERB/forms, and i18n. Enable the Munra cops ' \
+    'via the RuboCop plugin API and override domain options in .rubocop.yml.'
   spec.homepage = 'https://ramonsantos.github.io/rubocop-munra/'
   spec.license = 'MIT'
   spec.required_ruby_version = '>= 3.2.0'
