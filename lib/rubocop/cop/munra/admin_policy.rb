@@ -3,9 +3,17 @@
 # Ensures admin policies inherit the configured base class and do not
 # redefine forbidden predicate methods or an unrestricted `resolve`.
 #
+# Recognizes both `class Admin::FooPolicy` and `module Admin; class FooPolicy`.
+#
 # @example
 #   # bad
 #   class Admin::FooPolicy
+#   end
+#
+#   # bad
+#   module Admin
+#     class FooPolicy
+#     end
 #   end
 #
 #   # bad
@@ -24,6 +32,12 @@
 #
 #   # good
 #   class Admin::FooPolicy < Admin::ApplicationPolicy
+#   end
+#
+#   # good
+#   module Admin
+#     class FooPolicy < ApplicationPolicy
+#     end
 #   end
 class RuboCop::Cop::Munra::AdminPolicy < RuboCop::Cop::Base
   MSG_SUPER = 'Admin policies must inherit from `%<superclass>s`.'
@@ -45,22 +59,47 @@ class RuboCop::Cop::Munra::AdminPolicy < RuboCop::Cop::Base
   end
 
   def forbidden_methods
-    cop_config.fetch('ForbiddenMethods', %w[new? edit? secretary? teacher? same_account?]).map(&:to_sym)
+    cop_config.fetch('ForbiddenMethods', %w[new? edit?]).map(&:to_sym)
   end
 
   def admin_policy_class?(node)
-    name = node.identifier.source
-    return false unless name.end_with?('Policy')
-    return false if name.end_with?('ApplicationPolicy')
+    short_name = class_short_name(node)
+    return false unless short_name.end_with?('Policy')
+    return false if short_name.end_with?('ApplicationPolicy')
 
-    name == 'Admin' || name.start_with?('Admin::') || name.split('::').include?('Admin')
+    qualified = qualified_class_name(node)
+    qualified == 'Admin' || qualified.start_with?('Admin::') || qualified.split('::').include?('Admin')
+  end
+
+  def class_short_name(node)
+    node.identifier.source.split('::').last
+  end
+
+  def qualified_class_name(node)
+    (module_nesting(node) + [node.identifier.source]).join('::')
+  end
+
+  def module_nesting(node)
+    node.each_ancestor(:module).map { |mod| mod.identifier.source }.reverse
   end
 
   def check_superclass(node)
     parent = node.parent_class
-    return if parent&.const_type? && parent.source == expected_superclass
+    return if parent&.const_type? && superclass_matches?(node, parent)
 
     add_offense(node.identifier, message: format(MSG_SUPER, superclass: expected_superclass))
+  end
+
+  def superclass_matches?(class_node, parent)
+    expected = expected_superclass
+    return true if parent.source == expected
+    return false unless expected.include?('::')
+
+    short = expected.split('::').last
+    return false unless parent.source == short
+
+    expected_modules = expected.split('::')[0...-1]
+    module_nesting(class_node).take(expected_modules.size) == expected_modules
   end
 
   def check_forbidden_methods(node)
@@ -81,7 +120,10 @@ class RuboCop::Cop::Munra::AdminPolicy < RuboCop::Cop::Base
   end
 
   def allowed_resolve_file?
-    allowed = cop_config.fetch('AllowedResolveFiles', [])
-    allowed.include?(File.basename(processed_source.file_path))
+    allowed = Array(cop_config.fetch('AllowedResolveFiles', []))
+    return false if allowed.empty?
+
+    path = processed_source.file_path.to_s.delete_prefix('./')
+    allowed.any? { |entry| path == entry.to_s.delete_prefix('./') }
   end
 end

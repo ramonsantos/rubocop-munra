@@ -29,8 +29,6 @@ class RuboCop::Cop::Munra::DigitsOnlyAttributes < RuboCop::Cop::Base
   MSG_NORMALIZE = 'Use `%<normalizer>s` for `:%<attr>s` instead of manual callbacks.'
   MSG_MISSING = 'Include `%<normalizer>s :%<attr>s` when validating `:%<attr>s`.'
 
-  MANUAL_CALLBACK_PATTERN = /\Anormalize_(cpf|phone|zip|cep)\z/
-
   def on_class(node)
     digit_attrs = digit_attributes_in_class(node)
     return if digit_attrs.empty?
@@ -53,6 +51,11 @@ class RuboCop::Cop::Munra::DigitsOnlyAttributes < RuboCop::Cop::Base
     normalizer_method.to_sym
   end
 
+  def manual_callback_pattern
+    names = digit_attributes.map { |attr| Regexp.escape(attr.to_s) }.join('|')
+    /\Anormalize_(?:#{names})\z/
+  end
+
   def digit_attributes_in_class(node)
     digit_attributes.select do |attr|
       model_validates_attribute?(node, attr)
@@ -68,12 +71,13 @@ class RuboCop::Cop::Munra::DigitsOnlyAttributes < RuboCop::Cop::Base
   end
 
   def check_manual_callbacks(node)
+    pattern = manual_callback_pattern
     node.each_descendant(:send) do |send|
       next unless send.method_name == :before_validation
 
       symbol = send.arguments.first
       next unless symbol&.sym_type?
-      next unless symbol.value.to_s.match?(MANUAL_CALLBACK_PATTERN)
+      next unless symbol.value.to_s.match?(pattern)
 
       add_offense(send, message: format(MSG_NORMALIZE, attr: symbol.value, normalizer: normalizer_method))
     end

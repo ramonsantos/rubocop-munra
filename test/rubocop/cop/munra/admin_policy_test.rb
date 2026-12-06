@@ -28,6 +28,28 @@ describe RuboCop::Cop::Munra::AdminPolicy do
     end
   end
 
+  context 'when an admin policy is nested under module Admin without a superclass' do
+    let(:source) do
+      <<~RUBY
+        module Admin
+          class FooPolicy
+          end
+        end
+      RUBY
+    end
+
+    it 'registers a superclass offense' do
+      assert_equal(1, subject.size)
+      assert_equal(
+        format(
+          RuboCop::Cop::Munra::AdminPolicy::MSG_SUPER,
+          superclass: 'Admin::ApplicationPolicy'
+        ),
+        subject.first.message
+      )
+    end
+  end
+
   context 'when an admin policy inherits a non-const parent' do
     let(:source) do
       <<~RUBY
@@ -77,6 +99,46 @@ describe RuboCop::Cop::Munra::AdminPolicy do
     end
   end
 
+  context 'when an admin policy is nested under module Admin with a short superclass' do
+    let(:source) do
+      <<~RUBY
+        module Admin
+          class FooPolicy < ApplicationPolicy
+            def show?
+              true
+            end
+          end
+        end
+      RUBY
+    end
+
+    it 'registers no offense' do
+      assert_empty(subject)
+    end
+  end
+
+  context 'when a nested admin policy redefines a forbidden method' do
+    let(:source) do
+      <<~RUBY
+        module Admin
+          class FooPolicy < ApplicationPolicy
+            def new?
+              true
+            end
+          end
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(
+        format(RuboCop::Cop::Munra::AdminPolicy::MSG_FORBIDDEN_METHOD, method: :new?),
+        subject.first.message
+      )
+    end
+  end
+
   context 'when a non-admin policy class is present' do
     let(:source) do
       <<~RUBY
@@ -101,6 +163,33 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'accepts the configured superclass' do
       assert_empty(subject)
+    end
+  end
+
+  context 'when ExpectedSuperclass has no namespace' do
+    let(:cop_config) { { 'ExpectedSuperclass' => 'ApplicationPolicy' } }
+    let(:source) do
+      <<~RUBY
+        class Admin::FooPolicy < OtherPolicy
+        end
+      RUBY
+    end
+
+    it 'registers a superclass offense' do
+      assert_equal(1, subject.size)
+    end
+  end
+
+  context 'when the superclass short name does not match the expected base' do
+    let(:source) do
+      <<~RUBY
+        class Admin::FooPolicy < OtherPolicy
+        end
+      RUBY
+    end
+
+    it 'registers a superclass offense' do
+      assert_equal(1, subject.size)
     end
   end
 
@@ -149,6 +238,38 @@ describe RuboCop::Cop::Munra::AdminPolicy do
     end
   end
 
+  context 'when gem defaults are loaded for ForbiddenMethods' do
+    subject do
+      inspect_cop_with_defaults(
+        RuboCop::Cop::Munra::AdminPolicy,
+        source,
+        filename
+      )
+    end
+
+    let(:source) do
+      <<~RUBY
+        class Admin::FooPolicy < Admin::ApplicationPolicy
+          def secretary?
+            true
+          end
+
+          def edit?
+            true
+          end
+        end
+      RUBY
+    end
+
+    it 'only flags methods listed in config/default.yml' do
+      assert_equal(1, subject.size)
+      assert_equal(
+        format(RuboCop::Cop::Munra::AdminPolicy::MSG_FORBIDDEN_METHOD, method: :edit?),
+        subject.first.message
+      )
+    end
+  end
+
   context 'when resolve is defined outside AllowedResolveFiles' do
     let(:source) do
       <<~RUBY
@@ -166,8 +287,8 @@ describe RuboCop::Cop::Munra::AdminPolicy do
     end
   end
 
-  context 'when resolve is defined in an AllowedResolveFiles entry' do
-    let(:cop_config) { { 'AllowedResolveFiles' => ['foo_policy.rb'] } }
+  context 'when resolve is defined in an AllowedResolveFiles path entry' do
+    let(:cop_config) { { 'AllowedResolveFiles' => ['app/policies/admin/foo_policy.rb'] } }
     let(:source) do
       <<~RUBY
         class Admin::FooPolicy < Admin::ApplicationPolicy
@@ -180,6 +301,43 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'registers no offense' do
       assert_empty(subject)
+    end
+  end
+
+  context 'when AllowedResolveFiles lists only a basename' do
+    let(:cop_config) { { 'AllowedResolveFiles' => ['foo_policy.rb'] } }
+    let(:source) do
+      <<~RUBY
+        class Admin::FooPolicy < Admin::ApplicationPolicy
+          def resolve
+            scope.all
+          end
+        end
+      RUBY
+    end
+
+    it 'still registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(RuboCop::Cop::Munra::AdminPolicy::MSG_RESOLVE, subject.first.message)
+    end
+  end
+
+  context 'when AllowedResolveFiles lists a different directory with the same basename' do
+    let(:filename) { 'app/policies/admin/foo_policy.rb' }
+    let(:cop_config) { { 'AllowedResolveFiles' => ['app/policies/other/foo_policy.rb'] } }
+    let(:source) do
+      <<~RUBY
+        class Admin::FooPolicy < Admin::ApplicationPolicy
+          def resolve
+            scope.all
+          end
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(RuboCop::Cop::Munra::AdminPolicy::MSG_RESOLVE, subject.first.message)
     end
   end
 
@@ -200,6 +358,21 @@ describe RuboCop::Cop::Munra::AdminPolicy do
     let(:source) do
       <<~RUBY
         class Admin::ApplicationPolicy
+        end
+      RUBY
+    end
+
+    it 'registers no offense' do
+      assert_empty(subject)
+    end
+  end
+
+  context 'when ApplicationPolicy is nested under module Admin' do
+    let(:source) do
+      <<~RUBY
+        module Admin
+          class ApplicationPolicy
+          end
         end
       RUBY
     end

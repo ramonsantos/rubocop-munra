@@ -57,4 +57,22 @@ describe RuboCop::Cop::Munra::NoCurrentDateInSystemSpec do
       assert_empty(offenses)
     end
   end
+
+  context 'when Date.current is used outside a system spec' do
+    let(:filename) { 'app/models/foo.rb' }
+    let(:source) { 'Date.current' }
+
+    it 'registers nothing' do
+      assert_empty(offenses)
+    end
+  end
+
+  context 'when Date.current is used in a model spec' do
+    let(:filename) { 'spec/models/foo_spec.rb' }
+    let(:source) { 'Date.current' }
+
+    it 'registers nothing' do
+      assert_empty(offenses)
+    end
+  end
 end

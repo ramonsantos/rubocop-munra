@@ -215,26 +215,44 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
     end
   end
 
-  context 'when before_validation uses normalize_zip or normalize_cep' do
+  context 'when before_validation uses normalize_address_zip_code' do
     let(:source) do
       <<~RUBY
         class Foo < ApplicationRecord
           validates :address_zip_code, presence: true
-          before_validation :normalize_zip
-          before_validation :normalize_cep
+          before_validation :normalize_address_zip_code
           normalizes_digits_only :address_zip_code
         end
       RUBY
     end
 
-    it 'registers offenses for both callbacks' do
-      assert_equal(2, subject.size)
+    it 'registers an offense for the configured attribute callback' do
+      assert_equal(1, subject.size)
       assert_equal(
-        [
-          'Use `normalizes_digits_only` for `:normalize_cep` instead of manual callbacks.',
-          'Use `normalizes_digits_only` for `:normalize_zip` instead of manual callbacks.'
-        ],
-        subject.map(&:message).sort
+        'Use `normalizes_digits_only` for `:normalize_address_zip_code` instead of manual callbacks.',
+        subject.first.message
+      )
+    end
+  end
+
+  context 'when Attributes override drives the manual callback pattern' do
+    let(:cop_config) { { 'Attributes' => %w[tax_id] } }
+    let(:source) do
+      <<~RUBY
+        class Foo < ApplicationRecord
+          validates :tax_id, presence: true
+          before_validation :normalize_tax_id
+          before_validation :normalize_cpf
+          normalizes_digits_only :tax_id
+        end
+      RUBY
+    end
+
+    it 'only flags normalize callbacks for configured attributes' do
+      assert_equal(1, subject.size)
+      assert_equal(
+        'Use `normalizes_digits_only` for `:normalize_tax_id` instead of manual callbacks.',
+        subject.first.message
       )
     end
   end

@@ -14,27 +14,19 @@ describe 'generated Munra cop documentation' do
     File.expand_path('../../../docs/modules/ROOT/pages/cops_munra.adoc', __dir__)
   end
 
+  let(:default_config) do
+    YAML.safe_load_file(
+      RuboCop::Munra::Plugin.new.rules(nil).value,
+      permitted_classes: [],
+      aliases: false
+    )
+  end
+
   let(:expected_headings) do
-    [
-      '== Munra/AddressStateSelect',
-      '== Munra/AdminPolicy',
-      '== Munra/BuiltinValidationOptions',
-      '== Munra/CustomValidator',
-      '== Munra/EmailFormat',
-      '== Munra/FlashSuccessLocaleName',
-      '== Munra/FlashSuccessName',
-      '== Munra/FullErrorMessages',
-      '== Munra/LetLayout',
-      '== Munra/NamedSubjectLayout',
-      '== Munra/NoHumanAttributeName',
-      '== Munra/NoInlineValidation',
-      '== Munra/NoLeadingDot',
-      '== Munra/NoSharedExamples',
-      '== Munra/NoSpecMethod',
-      '== Munra/NoTransactionExit',
-      '== Munra/ServiceObject',
-      '== Munra/SuccessErrorSiblings'
-    ]
+    default_config.keys
+                  .select { |key| key.start_with?('Munra/') }
+                  .sort
+                  .map { |key| "== #{key}" }
   end
 
   context 'when the AsciiDoc reference is present' do

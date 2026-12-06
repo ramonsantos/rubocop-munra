@@ -26,9 +26,10 @@ class RuboCop::Cop::Munra::EmailFormat < RuboCop::Cop::Base
   MSG = 'Models with an %<attribute>s attribute need `validates_with %<validator>s` (unless using Devise :%<devise_module>s).'
 
   def on_class(node)
-    return unless model_with_email?(node)
-    return if devise_validatable?(node)
-    return if validates_with_email_format?(node)
+    flags = class_flags(node)
+    return unless flags[:has_email]
+    return if flags[:devise_validatable]
+    return if flags[:email_validator]
 
     add_offense(node.identifier, message: format(MSG, **message_interpolations))
   end
@@ -55,34 +56,28 @@ class RuboCop::Cop::Munra::EmailFormat < RuboCop::Cop::Base
     }
   end
 
-  def model_with_email?(node)
-    attribute = email_attribute
-    node.each_descendant(:send).any? do |send|
-      next false unless send.method_name == :validates
+  def class_flags(node)
+    flags = { has_email: false, devise_validatable: false, email_validator: false }
+    node.each_descendant(:send) { |send| update_class_flags(flags, send) }
+    flags
+  end
 
-      send.arguments.any? do |arg|
-        arg.sym_type? && arg.value == attribute
-      end
+  def update_class_flags(flags, send)
+    case send.method_name
+    when :validates
+      flags[:has_email] ||= argument_symbol?(send, email_attribute)
+    when :devise
+      flags[:devise_validatable] ||= argument_symbol?(send, devise_skip_module)
+    when :validates_with
+      flags[:email_validator] ||= validates_with_constant?(send, email_validator)
     end
   end
 
-  def devise_validatable?(node)
-    skip_module = devise_skip_module
-    node.each_descendant(:send).any? do |send|
-      next false unless send.method_name == :devise
-
-      send.arguments.any? { |arg| arg.sym_type? && arg.value == skip_module }
-    end
+  def argument_symbol?(send, value)
+    send.arguments.any? { |arg| arg.sym_type? && arg.value == value }
   end
 
-  def validates_with_email_format?(node)
-    validator = email_validator
-    node.each_descendant(:send).any? do |send|
-      next false unless send.method_name == :validates_with
-
-      send.arguments.any? do |arg|
-        arg.const_type? && arg.source == validator
-      end
-    end
+  def validates_with_constant?(send, validator)
+    send.arguments.any? { |arg| arg.const_type? && arg.source == validator }
   end
 end

@@ -15,7 +15,7 @@
 | Enabled
 | Yes
 | No
-| -
+| 1.0.0
 | -
 |===
 
@@ -45,6 +45,10 @@ Address fields in views must follow the configured field order.
 
 |===
 | Name | Default value | Configurable values
+
+| Include
+| `+**/*.erb+`, `+**/*.html.erb+`
+| Array
 
 | OrderedFields
 | `address_zip_code`, `address_state`, `address_city`, `address_district`, `address_street`, `address_number`, `address_complement`
@@ -116,11 +120,13 @@ State fields must use a select backed by the configured options call, never free
 | Yes
 | No
 | 0.2.0
-| -
+| 1.0.0
 |===
 
 Ensures admin policies inherit the configured base class and do not
 redefine forbidden predicate methods or an unrestricted `resolve`.
+
+Recognizes both `class Admin::FooPolicy` and `module Admin; class FooPolicy`.
 
 [#examples-munraadminpolicy]
 === Examples
@@ -129,6 +135,12 @@ redefine forbidden predicate methods or an unrestricted `resolve`.
 ----
 # bad
 class Admin::FooPolicy
+end
+
+# bad
+module Admin
+  class FooPolicy
+  end
 end
 
 # bad
@@ -147,6 +159,12 @@ end
 
 # good
 class Admin::FooPolicy < Admin::ApplicationPolicy
+end
+
+# good
+module Admin
+  class FooPolicy < ApplicationPolicy
+  end
 end
 ----
 
@@ -182,7 +200,7 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 1.0.0
 | -
 |===
 
@@ -210,6 +228,10 @@ end
 
 |===
 | Name | Default value | Configurable values
+
+| Include
+| `+app/models/**/*.rb+`
+| Array
 
 | Attribute
 | `address_state`
@@ -327,7 +349,7 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 1.0.0
 | -
 |===
 
@@ -367,6 +389,10 @@ end
 
 |===
 | Name | Default value | Configurable values
+
+| Include
+| `+app/models/**/*.rb+`
+| Array
 
 | Attributes
 | `cpf`, `phone`, `address_zip_code`
@@ -423,6 +449,10 @@ end
 
 |===
 | Name | Default value | Configurable values
+
+| Include
+| `+app/models/**/*.rb+`
+| Array
 
 | Attribute
 | `email`
@@ -704,7 +734,7 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 1.0.0
 | -
 |===
 
@@ -740,6 +770,10 @@ expect(page).to have_content('Welcome')
 |===
 | Name | Default value | Configurable values
 
+| Include
+| `+**/spec/**/*.rb+`
+| Array
+
 | ForbiddenFormatters
 | `format_cpf`, `format_phone`, `format_cep`
 | Array
@@ -754,14 +788,12 @@ expect(page).to have_content('Welcome')
 | Enabled
 | Yes
 | No
-| -
+| 1.0.0
 | -
 |===
 
 Enforce model spec sections `associations`, `validations`, and `scopes`
 in that order, with the expected wrappers and association context names.
-
-rubocop:disable-next Metrics/ClassLength
 
 [#examples-munramodelspecstructure]
 === Examples
@@ -805,6 +837,10 @@ end
 
 |===
 | Name | Default value | Configurable values
+
+| Include
+| `+**/spec/models/**/*_spec.rb+`
+| Array
 
 | OrderedSections
 | `associations`, `validations`, `scopes`
@@ -903,7 +939,7 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 1.0.0
 | -
 |===
 
@@ -925,6 +961,17 @@ fill_in 'Date', with: Date.today
 # good
 fill_in 'Date', with: Date.new(2024, 1, 15)
 ----
+
+[#configurable-attributes-munranocurrentdateinsystemspec]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Include
+| `+**/spec/system/**/*.rb+`
+| Array
+|===
 
 [#munranohumanattributename]
 == Munra/NoHumanAttributeName
@@ -1021,7 +1068,7 @@ user.
 | Enabled
 | Yes
 | No
-| -
+| 1.0.0
 | -
 |===
 
@@ -1069,6 +1116,17 @@ RSpec.describe FooJob do
   end
 end
 ----
+
+[#configurable-attributes-munranomixedexamplesiblings]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Include
+| `+**/spec/**/*.rb+`
+| Array
+|===
 
 [#munranosharedexamples]
 == Munra/NoSharedExamples
@@ -1240,7 +1298,7 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 1.0.0
 | -
 |===
 
@@ -1288,6 +1346,17 @@ RSpec.describe Foo do
 end
 ----
 
+[#configurable-attributes-munraoneexamplepercontext]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Include
+| `+**/spec/**/*.rb+`
+| Array
+|===
+
 [#munrapolicyblankdeny]
 == Munra/PolicyBlankDeny
 
@@ -1297,11 +1366,14 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 1.0.0
 | -
 |===
 
 Flags `return true` when a configured blank attribute guard is present — blank must deny.
+
+Covers modifier form (`return true if ...`) and block form where `return true` sits
+in the `if` / `unless` body, including when the body is wrapped in `begin`.
 
 [#examples-munrapolicyblankdeny]
 === Examples
@@ -1313,6 +1385,11 @@ return true if record.account_id.blank?
 
 # bad
 return true unless record.employee_id.present?
+
+# bad
+if record.account_id.blank?
+  return true
+end
 
 # good
 return false if record.account_id.blank?
@@ -1326,6 +1403,10 @@ return true if same_account?
 
 |===
 | Name | Default value | Configurable values
+
+| Include
+| `+app/policies/**/*.rb+`
+| Array
 
 | BlankAttributes
 | `account_id`, `employee_id`
@@ -1492,7 +1573,7 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 1.0.0
 | -
 |===
 
@@ -1515,3 +1596,14 @@ class Foo < ApplicationRecord
   before_validation :strip_name
 end
 ----
+
+[#configurable-attributes-munravalidationsbeforecallbacks]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Include
+| `+app/models/**/*.rb+`
+| Array
+|===

@@ -30,6 +30,79 @@ describe RuboCop::Cop::Munra::PolicyBlankDeny do
     end
   end
 
+  context 'when return true is the sole statement in a block if' do
+    let(:source) do
+      <<~RUBY
+        def show?
+          if record.account_id.blank?
+            return true
+          end
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(default_message, subject.first.message)
+    end
+  end
+
+  context 'when return true shares a block if body with another statement' do
+    let(:source) do
+      <<~RUBY
+        def show?
+          if record.account_id.blank?
+            log_blank
+            return true
+          end
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(default_message, subject.first.message)
+    end
+  end
+
+  context 'when return true is in the else branch of a blank guard' do
+    let(:source) do
+      <<~RUBY
+        def show?
+          if record.account_id.blank?
+            deny
+          else
+            log_ok
+            return true
+          end
+        end
+      RUBY
+    end
+
+    it 'registers nothing' do
+      assert_empty(subject)
+    end
+  end
+
+  context 'when return true is inside an explicit begin under a blank guard' do
+    let(:source) do
+      <<~RUBY
+        def show?
+          if record.account_id.blank?
+            begin
+              return true
+            end
+          end
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(default_message, subject.first.message)
+    end
+  end
+
   context 'when return true follows employee_id.nil?' do
     let(:source) do
       <<~RUBY
@@ -310,34 +383,43 @@ describe RuboCop::Cop::Munra::PolicyBlankDeny do
       RuboCop::ProcessedSource.new('def f; x ? return : y; end', 3.2).ast.each_node(:return).first
     end
     let(:orphan_return) { RuboCop::AST::Node.new(:return, [parse_source('true')]) }
-    let(:guard_parent) do
-      Struct.new(:condition) do
-        def if_type?
-          true
-        end
 
-        def if?
-          true
-        end
-
-        def unless?
-          false
-        end
-      end
-    end
     let(:return_with_nil_condition) do
-      Struct.new(:parent).new(guard_parent.new(nil))
+      holder = Object.new
+      if_node = Object.new
+      if_node.define_singleton_method(:if_type?) { true }
+      if_node.define_singleton_method(:if?) { true }
+      if_node.define_singleton_method(:unless?) { false }
+      if_node.define_singleton_method(:condition) { nil }
+      if_node.define_singleton_method(:if_branch) { holder }
+      holder.define_singleton_method(:parent) { if_node }
+      holder
     end
 
-    it 'rejects nil, non-send, ternary, and nil-condition guards' do
+    let(:begin_without_if_parent) do
+      holder = Object.new
+      begin_node = Object.new
+      begin_node.define_singleton_method(:begin_type?) { true }
+      begin_node.define_singleton_method(:kwbegin_type?) { false }
+      begin_node.define_singleton_method(:if_type?) { false }
+      begin_node.define_singleton_method(:parent) { nil }
+      holder.define_singleton_method(:parent) { begin_node }
+      holder
+    end
+
+    it 'rejects nil, non-send, ternary, and unmatched guards' do
       assert_equal(false, subject.send(:blank_attribute_receiver?, nil))
       assert_equal(false, subject.send(:blank_id_guard?, orphan_return))
       assert_equal(false, subject.send(:blank_id_guard?, return_with_nil_condition))
       assert_equal(false, subject.send(:blank_id_guard?, ternary_return))
+      assert_equal(false, subject.send(:begin_body?, nil))
       assert_equal(false, subject.send(:id_blank_predicate?, nil))
       assert_equal(false, subject.send(:id_blank_predicate?, ivar))
       assert_equal(false, subject.send(:id_present_predicate?, nil))
       assert_equal(false, subject.send(:id_present_predicate?, ivar))
+      assert_equal(false, subject.send(:if_guard?, nil))
+      assert_nil(subject.send(:guard_if_for, orphan_return))
+      assert_nil(subject.send(:guard_if_for, begin_without_if_parent))
     end
   end
 end

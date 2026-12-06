@@ -38,8 +38,6 @@ class RuboCop::Cop::Munra::ServiceObject < RuboCop::Cop::Base
   MSG_SELF_CALL = 'Do not redefine `self.call`; use `%<superclass>s.call`.'
   MSG_CALL_PUBLIC = '`call` must be declared below `private`.'
 
-  RESTRICT_ON_SEND = [:private].freeze
-
   def on_class(node)
     suffix = expected_suffix
     class_name = node.identifier.short_name

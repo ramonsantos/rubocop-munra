@@ -76,7 +76,7 @@ module CopTestHelper
     defaults = YAML.safe_load_file(
       RuboCop::Munra::Plugin.new.rules(nil).value,
       permitted_classes: [],
-      aliases: true
+      aliases: false
     )
     merged = defaults.merge(
       cop_config.empty? ? {} : { cop_class.cop_name => defaults.fetch(cop_class.cop_name, {}).merge(cop_config) }

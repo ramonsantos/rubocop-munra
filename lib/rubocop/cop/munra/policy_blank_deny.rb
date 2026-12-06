@@ -2,12 +2,20 @@
 
 # Flags `return true` when a configured blank attribute guard is present — blank must deny.
 #
+# Covers modifier form (`return true if ...`) and block form where `return true` sits
+# in the `if` / `unless` body, including when the body is wrapped in `begin`.
+#
 # @example
 #   # bad
 #   return true if record.account_id.blank?
 #
 #   # bad
 #   return true unless record.employee_id.present?
+#
+#   # bad
+#   if record.account_id.blank?
+#     return true
+#   end
 #
 #   # good
 #   return false if record.account_id.blank?
@@ -41,14 +49,41 @@ class RuboCop::Cop::Munra::PolicyBlankDeny < RuboCop::Cop::Base
   end
 
   def blank_id_guard?(node)
-    if_node = node.parent
-    return false unless if_node&.if_type?
-    return false unless if_node.if? || if_node.unless?
+    if_node = guard_if_for(node)
+    return false unless if_node
 
     condition = if_node.condition
     return false unless condition
 
     blank_id_condition?(condition, negate: if_node.unless?)
+  end
+
+  # Finds the `if` / `unless` whose then-branch contains this return.
+  #
+  # @param node [RuboCop::AST::Node] a `return` node
+  # @return [RuboCop::AST::Node, nil]
+  def guard_if_for(node)
+    parent = node.parent
+    return parent if if_guard?(parent) && parent.if_branch.equal?(node)
+    return unless begin_body?(parent)
+
+    if_node = parent.parent
+    return unless if_guard?(if_node)
+    return unless if_node.if_branch.equal?(parent)
+
+    if_node
+  end
+
+  def if_guard?(node)
+    return false unless node&.if_type?
+
+    node.if? || node.unless?
+  end
+
+  def begin_body?(node)
+    return false unless node
+
+    node.begin_type? || node.kwbegin_type?
   end
 
   def blank_id_condition?(node, negate: false)

@@ -27,35 +27,16 @@ class RuboCop::Cop::Munra::FlashSuccessLocaleName < RuboCop::Cop::Base
   MSG = 'Controller flash success messages must include `%<interpolation>s`.'
 
   # YAML locales are not valid Ruby — use `on_other_file`.
-  # rubocop:disable-next Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
   def on_other_file
-    section_key = locale_section_key
-    entry_key = locale_entry_key
+    state = { in_section: false, section_indent: nil }
+    pattern = success_line_pattern(locale_entry_key)
     interpolation = required_interpolation
-    success_line = success_line_pattern(entry_key)
-    in_section = false
-    section_indent = nil
 
     processed_source.raw_source.each_line.with_index(1) do |line, line_number|
-      indent = line[/^\s*/].length
+      update_section_state(state, line)
+      next unless state[:in_section]
 
-      if line.match?(/^\s*#{Regexp.escape(section_key)}:\s*$/)
-        in_section = true
-        section_indent = indent
-        next
-      end
-
-      in_section = false if in_section && indent <= section_indent && line.match?(/^\s*\S/)
-
-      next unless in_section
-
-      match = success_line.match(line)
-      next unless match
-
-      value = match[:quoted] || match[:bare]
-      next if value.include?(interpolation)
-
-      add_offense(line_range(line_number), message: format(MSG, interpolation: interpolation))
+      check_success_line(line, line_number, pattern, interpolation)
     end
   end
 
@@ -72,6 +53,31 @@ class RuboCop::Cop::Munra::FlashSuccessLocaleName < RuboCop::Cop::Base
   def required_interpolation
     # rubocop:disable-next Style/FormatStringToken -- I18n interpolation token, not Kernel#format
     cop_config.fetch('RequiredInterpolation', '%{name}')
+  end
+
+  def update_section_state(state, line)
+    indent = line[/^\s*/].length
+
+    if line.match?(/^\s*#{Regexp.escape(locale_section_key)}:\s*$/)
+      state[:in_section] = true
+      state[:section_indent] = indent
+      return
+    end
+
+    return unless state[:in_section]
+    return unless indent <= state[:section_indent] && line.match?(/^\s*\S/)
+
+    state[:in_section] = false
+  end
+
+  def check_success_line(line, line_number, pattern, interpolation)
+    match = pattern.match(line)
+    return unless match
+
+    value = match[:quoted] || match[:bare]
+    return if value.include?(interpolation)
+
+    add_offense(line_range(line_number), message: format(MSG, interpolation: interpolation))
   end
 
   def success_line_pattern(entry_key)

@@ -8,6 +8,8 @@ describe 'loading rubocop-munra' do
       it 'defines the helpers and the plugin' do
         assert(RuboCop::Cop::Munra::BodyStatements)
         assert(RuboCop::Cop::Munra::ClassBodyHelper)
+        assert(RuboCop::Cop::Munra::ModelScopeNames)
+        assert(RuboCop::Cop::Munra::ModelSpecSectionChecks)
         assert(RuboCop::Cop::Munra::RSpecHelpers)
         assert(RuboCop::Cop::Munra::TransactionBlockMixin)
         assert(RuboCop::Munra::Plugin)
@@ -49,7 +51,7 @@ describe 'loading rubocop-munra' do
   end
 
   describe 'config/default.yml' do
-    subject { YAML.safe_load_file(path, permitted_classes: [], aliases: true) }
+    subject { YAML.safe_load_file(path, permitted_classes: [], aliases: false) }
 
     let(:path) { RuboCop::Munra::Plugin.new.rules(nil).value }
 
@@ -96,17 +98,30 @@ describe 'loading rubocop-munra' do
 
     context 'when reading scoped cop defaults' do
       it 'sets VersionAdded and Include defaults for scoped cops' do
+        assert_equal('1.0.0', subject.dig('Munra/AddressFieldsOrder', 'VersionAdded'))
         assert_equal('0.2.0', subject.dig('Munra/NoSpecMethod', 'VersionAdded'))
-        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NoSpecMethod', 'Include'))
-        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/LetLayout', 'Include'))
-        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NamedSubjectLayout', 'Include'))
-        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/SuccessErrorSiblings', 'Include'))
-        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/FullErrorMessages', 'Include'))
-        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NoSharedExamples', 'Include'))
+        assert_equal('1.0.0', subject.dig('Munra/AdminPolicy', 'VersionChanged'))
+        assert_equal(['**/*.erb', '**/*.html.erb'], subject.dig('Munra/AddressFieldsOrder', 'Include'))
         assert_equal(['**/*.erb', '**/*.html.erb'], subject.dig('Munra/AddressStateSelect', 'Include'))
-        assert_equal(['config/locales/**/*.yml'], subject.dig('Munra/FlashSuccessLocaleName', 'Include'))
+        assert_equal(['app/models/**/*.rb'], subject.dig('Munra/BrazilianStateInclusion', 'Include'))
+        assert_equal(['app/models/**/*.rb'], subject.dig('Munra/DigitsOnlyAttributes', 'Include'))
+        assert_equal(['app/models/**/*.rb'], subject.dig('Munra/EmailFormat', 'Include'))
+        assert_equal(['app/models/**/*.rb'], subject.dig('Munra/ValidationsBeforeCallbacks', 'Include'))
+        assert_equal(['app/policies/**/*.rb'], subject.dig('Munra/PolicyBlankDeny', 'Include'))
         assert_equal(['app/policies/admin/**/*.rb'], subject.dig('Munra/AdminPolicy', 'Include'))
         assert_equal(['app/validators/**/*.rb'], subject.dig('Munra/CustomValidator', 'Include'))
+        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/FullErrorMessages', 'Include'))
+        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/LetLayout', 'Include'))
+        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/LiteralExpectation', 'Include'))
+        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NamedSubjectLayout', 'Include'))
+        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NoMixedExampleSiblings', 'Include'))
+        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NoSharedExamples', 'Include'))
+        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NoSpecMethod', 'Include'))
+        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/OneExamplePerContext', 'Include'))
+        assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/SuccessErrorSiblings', 'Include'))
+        assert_equal(['**/spec/models/**/*_spec.rb'], subject.dig('Munra/ModelSpecStructure', 'Include'))
+        assert_equal(['**/spec/system/**/*.rb'], subject.dig('Munra/NoCurrentDateInSystemSpec', 'Include'))
+        assert_equal(['config/locales/**/*.yml'], subject.dig('Munra/FlashSuccessLocaleName', 'Include'))
         assert(subject.dig('Munra/BuiltinValidationOptions', 'AllowedKeys'))
         assert(subject.dig('Munra/NamedSubjectLayout', 'HttpMethods'))
         assert(subject.dig('Munra/NoSharedExamples', 'ForbiddenMethods'))

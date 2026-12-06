@@ -113,4 +113,21 @@ describe RuboCop::Cop::Munra::NoSharedExamples do
       assert_empty(subject)
     end
   end
+
+  context 'when ForbiddenMethods omits a restricted send name' do
+    subject do
+      inspect_cop(
+        RuboCop::Cop::Munra::NoSharedExamples,
+        source,
+        'spec/models/foo_spec.rb',
+        'ForbiddenMethods' => %w[shared_examples]
+      )
+    end
+
+    let(:source) { "it_behaves_like 'a model'" }
+
+    it 'registers nothing' do
+      assert_empty(subject)
+    end
+  end
 end

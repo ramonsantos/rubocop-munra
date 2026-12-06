@@ -82,6 +82,32 @@ Munra/AdminPolicy:
   ForbiddenMethods:
     - new?
     - edit?
+  AllowedResolveFiles:
+    - app/policies/admin/special_policy.rb
+----
+
+[source,yaml]
+----
+Munra/ModelSpecStructure:
+  OrderedSections:
+    - associations
+    - validations
+    - scopes
+----
+
+[source,yaml]
+----
+Munra/PolicyBlankDeny:
+  BlankAttributes:
+    - account_id
+    - employee_id
+----
+
+[source,yaml]
+----
+Munra/NoCurrentDateInSystemSpec:
+  Include:
+    - '**/spec/system/**/*.rb'
 ----
 
 The generated cop page lists every key, its type, and the default. Read xref:cops_munra.adoc[Munra cops] before inventing a key. Unknown keys are reported by RuboCop as configuration errors.

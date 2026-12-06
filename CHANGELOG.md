@@ -1,5 +1,25 @@
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
+### Added
+
+- `Munra/AddressFieldsOrder`
+- `Munra/BrazilianStateInclusion`
+- `Munra/DigitsOnlyAttributes`
+- `Munra/LiteralExpectation`
+- `Munra/ModelSpecStructure`
+- `Munra/NoCurrentDateInSystemSpec`
+- `Munra/NoMixedExampleSiblings`
+- `Munra/OneExamplePerContext`
+- `Munra/PolicyBlankDeny`
+- `Munra/ValidationsBeforeCallbacks`
+
+### Changed
+
+- `Munra/AdminPolicy` recognizes `module Admin; class FooPolicy` and matches
+  `AllowedResolveFiles` against the relative path (not the basename alone).
+
 ## [0.2.0] - 2026-12-05
 
 ### Added

@@ -6,7 +6,12 @@ Munra:
   DocumentationExtension: .html
 
 Munra/AddressFieldsOrder:
+  Description: Address fields in views follow the configured field order.
   Enabled: true
+  VersionAdded: '1.0.0'
+  Include:
+    - '**/*.erb'
+    - '**/*.html.erb'
   OrderedFields:
     - address_zip_code
     - address_state
@@ -30,6 +35,7 @@ Munra/AdminPolicy:
   Description: Admin policies inherit the configured base and avoid forbidden methods.
   Enabled: true
   VersionAdded: '0.2.0'
+  VersionChanged: '1.0.0'
   Include:
     - 'app/policies/admin/**/*.rb'
   ExpectedSuperclass: Admin::ApplicationPolicy
@@ -39,7 +45,11 @@ Munra/AdminPolicy:
   AllowedResolveFiles: []
 
 Munra/BrazilianStateInclusion:
+  Description: address_state validates inclusion in BrazilianState::CODES.
   Enabled: true
+  VersionAdded: '1.0.0'
+  Include:
+    - 'app/models/**/*.rb'
   Attribute: address_state
   InclusionConstant: BrazilianState::CODES
 
@@ -81,7 +91,11 @@ Munra/CustomValidator:
   RequiredMethod: validate
 
 Munra/DigitsOnlyAttributes:
+  Description: Digit attributes use normalizes_digits_only instead of manual callbacks.
   Enabled: true
+  VersionAdded: '1.0.0'
+  Include:
+    - 'app/models/**/*.rb'
   Attributes:
     - cpf
     - phone
@@ -92,6 +106,8 @@ Munra/EmailFormat:
   Description: Email attributes use EmailFormatValidator and skip Devise validatable.
   Enabled: true
   VersionAdded: '0.2.0'
+  Include:
+    - 'app/models/**/*.rb'
   Attribute: email
   Validator: EmailFormatValidator
   DeviseSkipModule: validatable
@@ -128,14 +144,22 @@ Munra/LetLayout:
     - '**/spec/**/*.rb'
 
 Munra/LiteralExpectation:
+  Description: Expectations use literals instead of formatters or I18n.t.
   Enabled: true
+  VersionAdded: '1.0.0'
+  Include:
+    - '**/spec/**/*.rb'
   ForbiddenFormatters:
     - format_cpf
     - format_phone
     - format_cep
 
 Munra/ModelSpecStructure:
+  Description: Model specs order associations, validations, and scopes sections.
   Enabled: true
+  VersionAdded: '1.0.0'
+  Include:
+    - '**/spec/models/**/*_spec.rb'
   OrderedSections:
     - associations
     - validations
@@ -155,7 +179,11 @@ Munra/NamedSubjectLayout:
     - delete
 
 Munra/NoCurrentDateInSystemSpec:
+  Description: System specs use fixed dates instead of Date.current or Date.today.
   Enabled: true
+  VersionAdded: '1.0.0'
+  Include:
+    - '**/spec/system/**/*.rb'
 
 Munra/NoHumanAttributeName:
   Description: Prefer I18n.t over human_attribute_name.
@@ -173,7 +201,11 @@ Munra/NoLeadingDot:
   VersionAdded: '0.2.0'
 
 Munra/NoMixedExampleSiblings:
+  Description: Do not mix bare it examples with sibling context or describe blocks.
   Enabled: true
+  VersionAdded: '1.0.0'
+  Include:
+    - '**/spec/**/*.rb'
 
 Munra/NoSharedExamples:
   Description: Disallow shared examples and shared contexts.
@@ -206,10 +238,18 @@ Munra/NoTransactionExit:
     - with_lock
 
 Munra/OneExamplePerContext:
+  Description: Allow only one it or specify per describe or context.
   Enabled: true
+  VersionAdded: '1.0.0'
+  Include:
+    - '**/spec/**/*.rb'
 
 Munra/PolicyBlankDeny:
+  Description: Blank account_id or employee_id guards must deny, not return true.
   Enabled: true
+  VersionAdded: '1.0.0'
+  Include:
+    - 'app/policies/**/*.rb'
   BlankAttributes:
     - account_id
     - employee_id
@@ -233,4 +273,8 @@ Munra/SuccessErrorSiblings:
     - when error
 
 Munra/ValidationsBeforeCallbacks:
+  Description: Declare validates and validates_with before ActiveRecord callbacks.
   Enabled: true
+  VersionAdded: '1.0.0'
+  Include:
+    - 'app/models/**/*.rb'

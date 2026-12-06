@@ -34,19 +34,18 @@
 #       end
 #     end
 #   end
-# rubocop:disable-next Metrics/ClassLength
 class RuboCop::Cop::Munra::ModelSpecStructure < RuboCop::Cop::Base
+  include RuboCop::Cop::Munra::ModelScopeNames
+  include RuboCop::Cop::Munra::ModelSpecSectionChecks
   include RuboCop::Cop::Munra::RSpecHelpers
 
   MSG_ORDER = 'Model specs must list `associations`, `validations`, then `context \'scopes\'` before other sections.'
   MSG_SECTION_CONTEXT = 'Use `context \'%<name>s\'`, not `describe \'%<name>s\'`.'
   MSG_SCOPES_CONTEXT = 'Use `context \'scopes\'`, not `describe \'scopes\'` or `describe \'scope\'`.'
   MSG_MULTIPLE_SCOPES = 'Only one `context \'scopes\'` is allowed.'
-  MSG_ASSOCIATION_CONTEXT = 'Association contexts must match `when belong_to`, `when have_many`, `when have_one`, or `when have_and_belong_to_many`.'
+  MSG_ASSOCIATION_CONTEXT = 'Association contexts must match `when belong_to`, `when have_many`, `when have_one`, `when have_one_attached`, or `when have_and_belong_to_many`.'
   MSG_SCOPE_AT_ROOT = 'Move `describe \'.%<name>s\'` into `context \'scopes\'`.'
   MSG_NOT_A_SCOPE = '`describe \'.%<name>s\'` inside `context \'scopes\'` must match a model `scope :%<name>s`.'
-
-  ASSOCIATION_CONTEXT = /\Awhen (belong_to|have_many|have_one|have_one_attached|have_and_belong_to_many)\z/
 
   def on_block(node)
     return unless root_example_group?(node)
@@ -56,7 +55,7 @@ class RuboCop::Cop::Munra::ModelSpecStructure < RuboCop::Cop::Base
     check_ordered_section_wrappers(sections)
     check_scopes_wrappers(sections)
     check_associations_contexts(sections)
-    check_scope_examples(node, sections)
+    check_scope_examples(sections)
   end
 
   private
@@ -120,73 +119,31 @@ class RuboCop::Cop::Munra::ModelSpecStructure < RuboCop::Cop::Base
     add_offense(sections.first, message: MSG_ORDER)
   end
 
-  # rubocop:disable-next Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
   def check_scopes_wrappers(sections)
-    scope_sections = sections.select do |section|
+    flag_describe_scope_wrappers(sections)
+    flag_duplicate_scopes_contexts(sections)
+  end
+
+  def flag_describe_scope_wrappers(sections)
+    sections.each do |section|
       send = section.send_node
       name = send.arguments.first&.value&.to_s
-      send.method_name == :describe && %w[scope scopes].include?(name)
-    end
+      next unless send.method_name == :describe && %w[scope scopes].include?(name)
 
-    scope_sections.each { |section| add_offense(section, message: MSG_SCOPES_CONTEXT) }
-
-    contexts = sections.count do |section|
-      section.send_node.method_name == :context && section.send_node.arguments.first&.value == 'scopes'
-    end
-    return if contexts <= 1
-
-    sections.each do |section|
-      next unless section.send_node.method_name == :context
-      next unless section.send_node.arguments.first&.value == 'scopes'
-
-      add_offense(section, message: MSG_MULTIPLE_SCOPES)
+      add_offense(section, message: MSG_SCOPES_CONTEXT)
     end
   end
 
-  # rubocop:disable-next Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
-  def check_associations_contexts(sections)
-    associations = sections.find { |section| section_label(section) == 'associations' }
-    return unless associations&.body
+  def flag_duplicate_scopes_contexts(sections)
+    scopes = sections.select { |section| scopes_context?(section) }
+    return if scopes.size <= 1
 
-    associations.body.each_child_node do |child|
-      next unless child.block_type? && child.send_node.method_name == :context
-
-      name = child.send_node.arguments.first&.value&.to_s
-      next if name&.match?(ASSOCIATION_CONTEXT)
-
-      add_offense(child, message: MSG_ASSOCIATION_CONTEXT)
-    end
+    scopes.each { |section| add_offense(section, message: MSG_MULTIPLE_SCOPES) }
   end
 
-  # rubocop:disable-next Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
-  def check_scope_examples(_node, sections)
-    scopes_context = sections.find do |section|
-      section.send_node.method_name == :context && section.send_node.arguments.first&.value == 'scopes'
-    end
-    declared = model_scope_names
-    return if declared.empty?
-
-    sections.each do |section|
-      next unless section.send_node.method_name == :describe
-
-      name = scope_method_name(section)
-      next unless name
-      next unless declared.include?(name)
-
-      add_offense(section, message: format(MSG_SCOPE_AT_ROOT, name: name))
-    end
-
-    return unless scopes_context&.body
-
-    scopes_context.body.each_child_node do |child|
-      next unless child.block_type? && child.send_node.method_name == :describe
-
-      name = scope_method_name(child)
-      next unless name
-      next if declared.include?(name)
-
-      add_offense(child, message: format(MSG_NOT_A_SCOPE, name: name))
-    end
+  def scopes_context?(section)
+    send = section.send_node
+    send.method_name == :context && send.arguments.first&.value == 'scopes'
   end
 
   def scope_method_name(node)
@@ -195,20 +152,5 @@ class RuboCop::Cop::Munra::ModelSpecStructure < RuboCop::Cop::Base
     return unless argument.value.start_with?('.')
 
     argument.value.delete_prefix('.')
-  end
-
-  def model_scope_names
-    path = model_path_for_spec
-    return [] unless path && File.exist?(path)
-
-    File.read(path).scan(/\bscope\s+:(\w+)\b/).flatten
-  end
-
-  def model_path_for_spec
-    spec_path = processed_source.file_path
-    return unless spec_path.include?('/spec/models/')
-
-    basename = File.basename(spec_path, '_spec.rb')
-    File.expand_path("app/models/#{basename}.rb", Dir.pwd)
   end
 end

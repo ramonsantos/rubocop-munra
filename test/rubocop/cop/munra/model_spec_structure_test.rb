@@ -193,7 +193,7 @@ describe RuboCop::Cop::Munra::ModelSpecStructure do
       assert_equal(
         [
           'Association contexts must match `when belong_to`, `when have_many`, ' \
-          '`when have_one`, or `when have_and_belong_to_many`.'
+          '`when have_one`, `when have_one_attached`, or `when have_and_belong_to_many`.'
         ],
         messages
       )
@@ -380,8 +380,7 @@ describe RuboCop::Cop::Munra::ModelSpecStructure do
     it 'registers an association context offense' do
       assert_equal(
         [
-          'Association contexts must match `when belong_to`, `when have_many`, ' \
-          '`when have_one`, or `when have_and_belong_to_many`.'
+          'Association contexts must match `when belong_to`, `when have_many`, `when have_one`, `when have_one_attached`, or `when have_and_belong_to_many`.'
         ],
         messages
       )
@@ -406,6 +405,79 @@ describe RuboCop::Cop::Munra::ModelSpecStructure do
     end
   end
 
+  context 'when a namespaced model spec maps to a nested model path' do
+    let(:source) do
+      <<~RUBY
+        RSpec.describe Admin::User, type: :model do
+          describe '.active' do
+          end
+
+          context 'scopes' do
+            describe '.active' do
+            end
+
+            describe '.unknown' do
+            end
+          end
+        end
+      RUBY
+    end
+
+    it 'reads scopes from app/models under the same namespace' do
+      Dir.mktmpdir do |dir|
+        FileUtils.mkdir_p(File.join(dir, 'app/models/admin'))
+        File.write(File.join(dir, 'app/models/admin/user.rb'), <<~RUBY)
+          class Admin::User < ApplicationRecord
+            scope :active, -> { where(active: true) }
+          end
+        RUBY
+
+        path = File.join(dir, 'spec/models/admin/user_spec.rb')
+        found = inspect_cop(subject, source, path)
+
+        assert_equal(
+          [
+            'Move `describe \'.active\'` into `context \'scopes\'`.',
+            '`describe \'.unknown\'` inside `context \'scopes\'` must match a model `scope :unknown`.'
+          ],
+          found.map(&:message)
+        )
+      end
+    end
+  end
+
+  context 'when the model file cannot be read' do
+    let(:source) do
+      <<~RUBY
+        RSpec.describe Foo, type: :model do
+          context 'scopes' do
+            describe '.active' do
+            end
+          end
+        end
+      RUBY
+    end
+
+    it 'skips scope name checks without raising' do
+      Dir.mktmpdir do |dir|
+        models = File.join(dir, 'app/models')
+        FileUtils.mkdir_p(models)
+        model_path = File.join(models, 'foo.rb')
+        File.write(model_path, "class Foo\n  scope :active, -> { all }\nend\n")
+        File.chmod(0o000, model_path)
+
+        begin
+          path = File.join(dir, 'spec/models/foo_spec.rb')
+          found = inspect_cop(subject, source, path)
+
+          assert_empty(found)
+        ensure
+          File.chmod(0o644, model_path)
+        end
+      end
+    end
+  end
+
   context 'when OrderedSections is overridden' do
     let(:offenses) do
       inspect_cop(
@@ -415,6 +487,7 @@ describe RuboCop::Cop::Munra::ModelSpecStructure do
         'OrderedSections' => %w[validations associations scopes]
       )
     end
+
     let(:source) do
       <<~RUBY
         RSpec.describe Foo, type: :model do
@@ -472,6 +545,19 @@ describe RuboCop::Cop::Munra::ModelSpecStructure do
     end
   end
 
+  context 'when the path contains spec/models but is not a _spec file' do
+    let(:cop) { subject.new(RuboCop::Config.new({}, '/'), nil) }
+    let(:processed_source) do
+      RuboCop::ProcessedSource.new("RSpec.describe Foo do\nend", RUBY_VERSION.to_f, '/tmp/app/spec/models/README.md')
+    end
+
+    it 'does not resolve a model path' do
+      cop.begin_investigation(processed_source)
+
+      assert_nil(cop.send(:model_path_for_spec))
+    end
+  end
+
   context 'when ordered section wrappers see argument-free describes' do
     let(:processed_source) do
       RuboCop::ProcessedSource.new("describe('model') { }", RUBY_VERSION.to_f)
@@ -483,7 +569,7 @@ describe RuboCop::Cop::Munra::ModelSpecStructure do
       cop.begin_investigation(processed_source)
       cop.send(:check_ordered_section_wrappers, sections)
       cop.send(:check_scopes_wrappers, sections)
-      cop.send(:check_scope_examples, parse_source("RSpec.describe Foo do\nend"), sections)
+      cop.send(:check_scope_examples, sections)
 
       assert_empty(cop.send(:complete_investigation).offenses)
     end

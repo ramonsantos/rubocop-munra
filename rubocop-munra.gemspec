@@ -23,11 +23,14 @@ Gem::Specification.new do |spec|
   spec.metadata['default_lint_roller_plugin'] = 'RuboCop::Munra::Plugin'
   spec.metadata['rubygems_mfa_required'] = 'true'
 
-  gemspec = File.basename(__FILE__)
-  spec.files = IO.popen(%w[git ls-files -z], chdir: __dir__, err: IO::NULL) do |ls|
-    ls.readlines("\x0", chomp: true).reject do |f|
-      f == gemspec || f.start_with?('bin/', 'Gemfile', '.gitignore', 'test/', '.rubocop.yml')
-    end
+  spec.files = Dir.chdir(__dir__) do
+    Dir[
+      'lib/**/*',
+      'config/default.yml',
+      'LICENSE.txt',
+      'README.md',
+      'CHANGELOG.md'
+    ].select { |path| File.file?(path) }
   end
   spec.bindir = 'exe'
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
