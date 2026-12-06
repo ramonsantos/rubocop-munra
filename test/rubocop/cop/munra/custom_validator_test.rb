@@ -5,7 +5,6 @@ require 'test_helper'
 describe RuboCop::Cop::Munra::CustomValidator do
   subject { inspect_cop(RuboCop::Cop::Munra::CustomValidator, source, filename, cop_config) }
 
-  let(:cop) { RuboCop::Cop::Munra::CustomValidator.new(RuboCop::Config.new) }
   let(:cop_config) { {} }
   let(:filename) { 'app/validators/foo_validator.rb' }
 
@@ -175,21 +174,25 @@ describe RuboCop::Cop::Munra::CustomValidator do
     end
   end
 
-  context 'when valid_validator_superclass? receives a const-like node with nil source' do
-    let(:const_node) do
-      Struct.new(:source).new(nil).tap do |node|
-        def node.const_type?
-          true
+  context 'when a Validator inherits from a non-validator constant' do
+    let(:source) do
+      <<~RUBY
+        class FooValidator < ApplicationRecord
+          def validate(record)
+          end
         end
-
-        def node.short_name
-          :Something
-        end
-      end
+      RUBY
     end
 
-    it 'returns false' do
-      refute(cop.send(:valid_validator_superclass?, const_node))
+    it 'registers a superclass offense' do
+      assert_equal(1, subject.size)
+      assert_equal(
+        format(
+          RuboCop::Cop::Munra::CustomValidator::MSG_SUPER,
+          superclass: 'ActiveModel::Validator'
+        ),
+        subject.first.message
+      )
     end
   end
 end

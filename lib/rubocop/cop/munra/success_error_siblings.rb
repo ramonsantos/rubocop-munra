@@ -1,18 +1,23 @@
 # frozen_string_literal: true
 
 # When a group has a `when success` or `when error` context, sibling
-# `context` blocks must use only those two names.
+# `context` blocks must use only those configured names.
+#
+# Non-literal context descriptions are ignored (neither triggers nor
+# offenses).
 #
 # @example
 #   # bad
 #   RSpec.describe FooService do
 #     describe '.call' do
 #       context 'when success' do
-#         it { }
+#         it 'works' do
+#         end
 #       end
 #
 #       context 'when validation fails' do
-#         it { }
+#         it 'fails' do
+#         end
 #       end
 #     end
 #   end
@@ -21,11 +26,13 @@
 #   RSpec.describe FooService do
 #     describe '.call' do
 #       context 'when success' do
-#         it { }
+#         it 'works' do
+#         end
 #       end
 #
 #       context 'when error' do
-#         it { }
+#         it 'fails' do
+#         end
 #       end
 #     end
 #   end
@@ -33,11 +40,13 @@
 #   # good
 #   RSpec.describe FooService do
 #     context 'when logged in' do
-#       it { }
+#       it 'works' do
+#       end
 #     end
 #
 #     context 'when logged out' do
-#       it { }
+#       it 'works' do
+#       end
 #     end
 #   end
 class RuboCop::Cop::Munra::SuccessErrorSiblings < RuboCop::Cop::Base
@@ -45,15 +54,16 @@ class RuboCop::Cop::Munra::SuccessErrorSiblings < RuboCop::Cop::Base
 
   MSG = 'Sibling `context` blocks must be `when success` or `when error` only.'
 
-  SUCCESS_ERROR = ['when success', 'when error'].freeze
-
   def on_block(node)
     return unless example_group?(node)
     return unless restricted_sibling_contexts?(node)
 
     block_statement_children(node).each do |child|
       next unless context_block?(child)
-      next if SUCCESS_ERROR.include?(context_name(child))
+
+      name = context_name(child)
+      next if name.nil?
+      next if allowed_context_names.include?(name)
 
       add_offense(child)
     end
@@ -61,22 +71,29 @@ class RuboCop::Cop::Munra::SuccessErrorSiblings < RuboCop::Cop::Base
 
   private
 
+  def allowed_context_names
+    Array(cop_config.fetch('AllowedContextNames', ['when success', 'when error'])).map(&:to_s)
+  end
+
   def restricted_sibling_contexts?(node)
     block_statement_children(node).any? do |child|
-      context_block?(child) && SUCCESS_ERROR.include?(context_name(child))
+      context_block?(child) && allowed_context_names.include?(context_name(child))
     end
   end
 
   def context_block?(node)
     return false unless node.block_type?
+    return false unless node.send_node
 
     send = node.send_node
-    return false unless send
-
-    send.method_name == :context
+    send.receiver.nil? && send.method_name == :context
   end
 
   def context_name(node)
-    node.send_node.arguments.first&.value&.to_s
+    argument = node.send_node.arguments.first
+    return unless argument
+    return unless argument.str_type? || argument.sym_type?
+
+    argument.value.to_s
   end
 end

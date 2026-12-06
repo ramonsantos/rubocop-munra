@@ -2,6 +2,9 @@
 
 # Prefer `I18n.t('activerecord.attributes...')` over `human_attribute_name`.
 #
+# Calls inside `def self.human_attribute_name` or instance
+# `def human_attribute_name` are allowed so wrappers can call `super`.
+#
 # @example
 #   # bad
 #   Student.human_attribute_name(:name)
@@ -22,8 +25,8 @@ class RuboCop::Cop::Munra::NoHumanAttributeName < RuboCop::Cop::Base
   private
 
   def defining_human_attribute_name?(node)
-    node.each_ancestor(:defs) do |defs|
-      return true if defs.method_name == :human_attribute_name
+    node.each_ancestor(:def, :defs) do |definition|
+      return true if definition.method_name == :human_attribute_name
     end
 
     false

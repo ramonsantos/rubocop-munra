@@ -1,6 +1,6 @@
 = RuboCop Munra
 
-Custom https://docs.rubocop.org/rubocop/[RuboCop] cops (department `Munra`) for Rails application conventions used by Munra apps.
+Custom https://docs.rubocop.org/rubocop/[RuboCop] cops (department `Munra`) for Rails application conventions used by Munra apps (the Munra product / codebase that consumes this gem).
 
 Requires Ruby 3.2.0 or newer. Defaults live in this gem. Each app enables the plugin and overrides options in its own `.rubocop.yml`.
 

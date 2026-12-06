@@ -15,7 +15,7 @@
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
@@ -48,6 +48,10 @@ State fields must use a select backed by the configured options call, never free
 |===
 | Name | Default value | Configurable values
 
+| Include
+| `+**/*.erb+`, `+**/*.html.erb+`
+| Array
+
 | Attribute
 | `address_state`
 | String
@@ -66,7 +70,7 @@ State fields must use a select backed by the configured options call, never free
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
@@ -107,6 +111,10 @@ end
 |===
 | Name | Default value | Configurable values
 
+| Include
+| `+app/policies/admin/**/*.rb+`
+| Array
+
 | ExpectedSuperclass
 | `Admin::ApplicationPolicy`
 | String
@@ -129,14 +137,15 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
 Reject custom shorthand options on `validates`.
 
 Prefer `validates_with` for custom validations instead of
-`validates :attr, foo: true`.
+`validates :attr, foo: true`. Allowed keys come from `AllowedKeys` in
+`config/default.yml`.
 
 [#examples-munrabuiltinvalidationoptions]
 === Examples
@@ -151,6 +160,17 @@ validates :name, presence: true
 validates_with CustomValidator
 ----
 
+[#configurable-attributes-munrabuiltinvalidationoptions]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| AllowedKeys
+| `presence`, `format`, `uniqueness`, `length`, `numericality`, `inclusion`, `exclusion`, `comparison`, `acceptance`, `confirmation`, `absence`, `allow_nil`, `allow_blank`, `if`, `unless`, `true`, `strict`, `message`, `scope`, `with`, `conditions`
+| Array
+|===
+
 [#munracustomvalidator]
 == Munra/CustomValidator
 
@@ -160,7 +180,7 @@ validates_with CustomValidator
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
@@ -189,6 +209,10 @@ end
 |===
 | Name | Default value | Configurable values
 
+| Include
+| `+app/validators/**/*.rb+`
+| Array
+
 | RequiredSuperclass
 | `ActiveModel::Validator`
 | String
@@ -211,12 +235,15 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
 A model with an `email` attribute must validate it with `EmailFormatValidator`
 (unless Devise `:validatable` is enabled).
+
+Detection is based on `validates :email` (or the configured Attribute) in the
+class body. Schema-only / DB columns without a `validates` call are out of scope.
 
 [#examples-munraemailformat]
 === Examples
@@ -268,11 +295,15 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
 Controller flash success locale strings must include the configured interpolation.
+
+Uses a line-oriented YAML scan. Folded/literal multiline scalars, anchors, and
+other complex YAML shapes may not be detected; keep success entries as plain
+quoted scalars when possible.
 
 [#examples-munraflashsuccesslocalename]
 === Examples
@@ -305,6 +336,10 @@ pt-BR:
 |===
 | Name | Default value | Configurable values
 
+| Include
+| `+config/locales/**/*.yml+`
+| Array
+
 | RequiredInterpolation
 | `%{name}`
 | String
@@ -327,11 +362,15 @@ pt-BR:
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
 A success flash `t` / `I18n.t` call must pass the configured interpolation key.
+
+Only `notice:` keyword pairs are in scope (for example
+`redirect_to path, notice: t(...)`). Assignments such as
+`flash[:notice] = t(...)`, `flash.now[:notice]`, and `alert:` are out of scope.
 
 [#examples-munraflashsuccessname]
 === Examples
@@ -371,12 +410,15 @@ redirect_to root_path, notice: t('messages.success', name: record.name)
 
 | Enabled
 | Yes
-| No
-| -
+| Always
+| 0.2.0
 | -
 |===
 
-Assert the full error set with `eq`, not `include`.
+Assert the full error message set with `eq`, not `include`.
+
+Detects `expect(...).to include(...)` when the subject is an `errors`
+accessor (`errors`, `errors[:attr]`, `errors.messages`, `errors.full_messages`).
 
 [#examples-munrafullerrormessages]
 === Examples
@@ -390,6 +432,17 @@ expect(record.errors[:name]).to include('is invalid')
 expect(record.errors[:name]).to eq(['is invalid'])
 ----
 
+[#configurable-attributes-munrafullerrormessages]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Include
+| `+**/spec/**/*.rb+`
+| Array
+|===
+
 [#munraletlayout]
 == Munra/LetLayout
 
@@ -399,7 +452,7 @@ expect(record.errors[:name]).to eq(['is invalid'])
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
@@ -407,8 +460,9 @@ Enforces blank lines and ordering for single-line versus multi-line `let` blocks
 
 Single-line `let` declarations stay together without blank lines between them,
 and they come before multi-line `let` blocks. A multi-line `let` has a blank
-line before and after it. The blank line before it is unnecessary when the
-previous line is empty or already opens the surrounding block.
+line before it (unless the previous line is empty or opens the surrounding
+block) and a blank line after it (unless the next line is blank or closes the
+surrounding block with `end`).
 
 [#examples-munraletlayout]
 === Examples
@@ -432,8 +486,8 @@ RSpec.describe Foo do
 end
 ----
 
-[#multi-line-lets-are-surrounded-by-blank-lines-munraletlayout]
-==== Multi-line lets are surrounded by blank lines
+[#multi-line-lets-are-padded-munraletlayout]
+==== Multi-line lets are padded
 
 [source,ruby]
 ----
@@ -452,7 +506,6 @@ RSpec.describe Foo do
   let(:profile) do
     { role: 'admin' }
   end
-
 end
 ----
 
@@ -477,9 +530,19 @@ RSpec.describe Foo do
   let(:profile) do
     { role: 'admin' }
   end
-
 end
 ----
+
+[#configurable-attributes-munraletlayout]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Include
+| `+**/spec/**/*.rb+`
+| Array
+|===
 
 [#munranamedsubjectlayout]
 == Munra/NamedSubjectLayout
@@ -489,16 +552,20 @@ end
 
 | Enabled
 | Yes
-| No
-| -
+| Always
+| 0.2.0
 | -
 |===
 
 Named `subject` must be the first declaration in its example group;
-do not repeat the subject body inline inside `expect`.
+anonymous `subject` is not allowed; do not repeat the subject body
+inline inside `expect`.
 
 [#examples-munranamedsubjectlayout]
 === Examples
+
+[#subject-must-be-named-and-first-munranamedsubjectlayout]
+==== Subject must be named and first
 
 [source,ruby]
 ----
@@ -513,6 +580,19 @@ RSpec.describe FooService do
   subject { described_class.call }
 end
 
+# good
+RSpec.describe FooService do
+  subject(:result) { described_class.call(name: 'x') }
+
+  let(:name) { 'x' }
+end
+----
+
+[#do-not-repeat-the-subject-body-in-expect-munranamedsubjectlayout]
+==== Do not repeat the subject body in expect
+
+[source,ruby]
+----
 # bad
 RSpec.describe FooService do
   subject(:result) { described_class.call(name: 'x') }
@@ -532,6 +612,21 @@ RSpec.describe FooService do
 end
 ----
 
+[#configurable-attributes-munranamedsubjectlayout]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Include
+| `+**/spec/**/*.rb+`
+| Array
+
+| HttpMethods
+| `get`, `post`, `put`, `patch`, `delete`
+| Array
+|===
+
 [#munranohumanattributename]
 == Munra/NoHumanAttributeName
 
@@ -541,11 +636,14 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
 Prefer `I18n.t('activerecord.attributes...')` over `human_attribute_name`.
+
+Calls inside `def self.human_attribute_name` or instance
+`def human_attribute_name` are allowed so wrappers can call `super`.
 
 [#examples-munranohumanattributename]
 === Examples
@@ -568,7 +666,7 @@ I18n.t('activerecord.attributes.student.name')
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
@@ -594,8 +692,8 @@ validates_with FooValidator
 
 | Enabled
 | Yes
-| No
-| -
+| Always
+| 0.2.0
 | -
 |===
 
@@ -624,7 +722,7 @@ user.
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
@@ -643,6 +741,10 @@ shared_examples 'a model' do
 end
 
 # bad
+RSpec.shared_examples 'a model' do
+end
+
+# bad
 it_behaves_like 'a model'
 
 # good
@@ -650,6 +752,21 @@ it 'validates presence' do
   expect(record).to validate_presence_of(:name)
 end
 ----
+
+[#configurable-attributes-munranosharedexamples]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Include
+| `+**/spec/**/*.rb+`
+| Array
+
+| ForbiddenMethods
+| `shared_examples`, `shared_examples_for`, `shared_context`, `it_behaves_like`, `it_should_behave_like`, `include_examples`, `include_context`
+| Array
+|===
 
 [#munranospecmethod]
 == Munra/NoSpecMethod
@@ -660,7 +777,7 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
@@ -674,16 +791,33 @@ Use `let` or a helper instead of defining a method in the spec file.
 [source,ruby]
 ----
 # bad
-def helper
+RSpec.describe Foo do
+  def helper
+  end
 end
 
 # bad
-def self.helper
+RSpec.describe Foo do
+  def self.helper
+  end
 end
 
 # good
-let(:user) { build_user }
+RSpec.describe Foo do
+  let(:user) { build_user }
+end
 ----
+
+[#configurable-attributes-munranospecmethod]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Include
+| `+**/spec/**/*.rb+`
+| Array
+|===
 
 [#munranotransactionexit]
 == Munra/NoTransactionExit
@@ -694,13 +828,14 @@ let(:user) { build_user }
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
 Disallows `return` and `next` inside a transaction block.
 
 Abort the transaction with `raise ActiveRecord::Rollback` instead.
+`break` and `throw` are out of scope for this cop.
 
 [#examples-munranotransactionexit]
 === Examples
@@ -721,7 +856,23 @@ end
 ApplicationRecord.transaction do
   raise ActiveRecord::Rollback
 end
+
+# good
+record.with_lock do
+  raise ActiveRecord::Rollback if skip?
+end
 ----
+
+[#configurable-attributes-munranotransactionexit]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| TransactionMethods
+| `transaction`, `with_lock`
+| Array
+|===
 
 [#munraserviceobject]
 == Munra/ServiceObject
@@ -732,7 +883,7 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
@@ -800,12 +951,15 @@ end
 | Enabled
 | Yes
 | No
-| -
+| 0.2.0
 | -
 |===
 
 When a group has a `when success` or `when error` context, sibling
-`context` blocks must use only those two names.
+`context` blocks must use only those configured names.
+
+Non-literal context descriptions are ignored (neither triggers nor
+offenses).
 
 [#examples-munrasuccesserrorsiblings]
 === Examples
@@ -816,11 +970,13 @@ When a group has a `when success` or `when error` context, sibling
 RSpec.describe FooService do
   describe '.call' do
     context 'when success' do
-      it { }
+      it 'works' do
+      end
     end
 
     context 'when validation fails' do
-      it { }
+      it 'fails' do
+      end
     end
   end
 end
@@ -829,11 +985,13 @@ end
 RSpec.describe FooService do
   describe '.call' do
     context 'when success' do
-      it { }
+      it 'works' do
+      end
     end
 
     context 'when error' do
-      it { }
+      it 'fails' do
+      end
     end
   end
 end
@@ -841,11 +999,28 @@ end
 # good
 RSpec.describe FooService do
   context 'when logged in' do
-    it { }
+    it 'works' do
+    end
   end
 
   context 'when logged out' do
-    it { }
+    it 'works' do
+    end
   end
 end
 ----
+
+[#configurable-attributes-munrasuccesserrorsiblings]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Include
+| `+**/spec/**/*.rb+`
+| Array
+
+| AllowedContextNames
+| `when success`, `when error`
+| Array
+|===

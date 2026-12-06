@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 # Named `subject` must be the first declaration in its example group;
-# do not repeat the subject body inline inside `expect`.
+# anonymous `subject` is not allowed; do not repeat the subject body
+# inline inside `expect`.
 #
-# @example
+# @example Subject must be named and first
 #   # bad
 #   RSpec.describe FooService do
 #     let(:name) { 'x' }
@@ -15,6 +16,14 @@
 #     subject { described_class.call }
 #   end
 #
+#   # good
+#   RSpec.describe FooService do
+#     subject(:result) { described_class.call(name: 'x') }
+#
+#     let(:name) { 'x' }
+#   end
+#
+# @example Do not repeat the subject body in expect
 #   # bad
 #   RSpec.describe FooService do
 #     subject(:result) { described_class.call(name: 'x') }
@@ -33,6 +42,7 @@
 #     end
 #   end
 class RuboCop::Cop::Munra::NamedSubjectLayout < RuboCop::Cop::Base
+  extend RuboCop::Cop::AutoCorrector
   include RuboCop::Cop::Munra::RSpecHelpers
 
   MSG_NAMED = 'Use a named `subject(:name)` instead of an anonymous `subject`.'
@@ -40,7 +50,6 @@ class RuboCop::Cop::Munra::NamedSubjectLayout < RuboCop::Cop::Base
   MSG_REPEAT = 'Use the named subject `%<name>s` in the expectation instead of repeating its body.'
 
   SUBJECT_METHODS = %i[subject subject!].freeze
-  HTTP_METHODS = %i[get post put patch delete].freeze
 
   def on_block(node)
     check_example_group(node) if example_group?(node)
@@ -48,6 +57,10 @@ class RuboCop::Cop::Munra::NamedSubjectLayout < RuboCop::Cop::Base
   end
 
   private
+
+  def http_methods
+    Array(cop_config.fetch('HttpMethods', %w[get post put patch delete])).map(&:to_sym)
+  end
 
   def check_example_group(node)
     statements = block_statement_children(node)
@@ -68,20 +81,29 @@ class RuboCop::Cop::Munra::NamedSubjectLayout < RuboCop::Cop::Base
     return if subjects.empty?
 
     each_expect_expression(node) do |expression|
-      matching = subjects.find { |subject_node| same_body?(subject_node, expression) }
-      next unless matching
+      offense_repeated_subject(node, subjects, expression)
+    end
+  end
 
-      body = subject_body_node(matching)
-      # Multiple evaluations of the same call need the raw body (memoized subject would lie).
-      next if body_occurrences_in_example(node, body) > 1
+  # Multiple evaluations of the same call need the raw body (memoized subject would lie).
+  def offense_repeated_subject(example_node, subjects, expression)
+    matching = subjects.find { |subject_node| same_body?(subject_node, expression) }
+    return unless matching
 
-      add_offense(expression, message: format(MSG_REPEAT, name: subject_name(matching)))
+    body = subject_body_node(matching)
+    return if body_occurrences_in_example(example_node, body) > 1
+
+    name = subject_name(matching)
+    add_offense(expression, message: format(MSG_REPEAT, name: name)) do |corrector|
+      corrector.replace(expression, name.to_s)
     end
   end
 
   def body_occurrences_in_example(example_node, body_node)
     target = normalize(body_node.source)
-    example_node.each_descendant(:send).count { |send_node| normalize(send_node.source) == target }
+    example_node.each_descendant(:send).count do |send_node|
+      send_node == body_node || normalize(send_node.source) == target
+    end
   end
 
   def subject_declaration?(node)
@@ -121,18 +143,13 @@ class RuboCop::Cop::Munra::NamedSubjectLayout < RuboCop::Cop::Base
     example_node.each_descendant(:send) do |send_node|
       next unless send_node.method_name == :expect && send_node.receiver.nil?
 
-      block = expect_block(send_node)
-      if block
-        yield(block.body) if block.body
+      parent = send_node.parent
+      if parent.is_a?(RuboCop::AST::BlockNode) && parent.send_node == send_node
+        yield(parent.body) if parent.body
       elsif send_node.first_argument
         yield(send_node.first_argument)
       end
     end
-  end
-
-  def expect_block(send_node)
-    parent = send_node.parent
-    parent if parent.block_type? && parent.send_node == send_node
   end
 
   def same_body?(subject_node, expression)
@@ -140,14 +157,16 @@ class RuboCop::Cop::Munra::NamedSubjectLayout < RuboCop::Cop::Base
     return false unless body
     return false unless actionable_expression?(expression)
 
-    normalize(body.source) == normalize(expression.source)
+    body == expression || normalize(body.source) == normalize(expression.source)
   end
+
+  def normalize(source) = source.gsub(/\s+/, ' ').strip
 
   def actionable_expression?(node)
     return false unless node.send_type?
 
     described_class_call?(node) ||
-      (node.receiver.nil? && HTTP_METHODS.include?(node.method_name)) ||
+      (node.receiver.nil? && http_methods.include?(node.method_name)) ||
       (node.method_name == :call && node.receiver&.const_type?)
   end
 
@@ -160,6 +179,4 @@ class RuboCop::Cop::Munra::NamedSubjectLayout < RuboCop::Cop::Base
   def described_class_receiver?(receiver)
     receiver&.send_type? && receiver.receiver.nil? && receiver.method_name == :described_class
   end
-
-  def normalize(source) = source.gsub(/\s+/, ' ').strip
 end

@@ -11,50 +11,89 @@ describe RuboCop::Cop::Munra::TransactionBlockMixin do
         :transaction_block?,
         :transaction_receiver?,
         :direct_transaction_block_for,
-        :exit_in_direct_transaction_body?
+        :exit_in_direct_transaction_body?,
+        :transaction_methods
       )
     end.new
   end
 
-  let(:block_without_send) do
-    RuboCop::AST::BlockNode.new(
-      :block,
-      [nil, RuboCop::AST::Node.new(:args, []), nil]
-    )
-  end
-
   def block_of(source)
     node = parse_source(source)
-    node.block_type? ? node : node.each_node(:block).first
+    node.block_type? || node.numblock_type? ? node : node.each_node(:block, :numblock).first
   end
 
   def find_node(source, type)
     parse_source(source).each_node(type).first
   end
 
-  describe '#transaction_block?' do
-    it 'accepts transaction and with_lock' do
-      assert(subject.transaction_block?(block_of('transaction { 1 }')))
-      assert(subject.transaction_block?(block_of('record.with_lock { 1 }')))
-      assert(subject.transaction_block?(block_of('ApplicationRecord.transaction { 1 }')))
+  describe '#transaction_methods' do
+    context 'when the host has no cop_config' do
+      it 'falls back to TRANSACTION_METHODS' do
+        assert_equal(
+          RuboCop::Cop::Munra::TransactionBlockMixin::TRANSACTION_METHODS,
+          subject.transaction_methods
+        )
+      end
     end
 
-    it 'rejects a plain call, a literal receiver, and a block without a send' do
-      refute(subject.transaction_block?(block_of('save { 1 }')))
-      refute(subject.transaction_block?(block_of('1.transaction { 1 }')))
-      refute(subject.transaction_block?(block_without_send))
+    context 'when the host exposes TransactionMethods in cop_config' do
+      subject do
+        Class.new do
+          include(RuboCop::Cop::Munra::TransactionBlockMixin)
+
+          def cop_config
+            { 'TransactionMethods' => %w[transaction] }
+          end
+
+          public :transaction_methods, :transaction_block?
+        end.new
+      end
+
+      it 'uses the configured method list' do
+        assert_equal(%i[transaction], subject.transaction_methods)
+        assert(subject.transaction_block?(block_of('transaction { 1 }')))
+        refute(subject.transaction_block?(block_of('record.with_lock { 1 }')))
+      end
+    end
+  end
+
+  describe '#transaction_block?' do
+    context 'when the block opens a transaction' do
+      it 'accepts transaction and with_lock' do
+        assert(subject.transaction_block?(block_of('transaction { 1 }')))
+        assert(subject.transaction_block?(block_of('record.with_lock { 1 }')))
+        assert(subject.transaction_block?(block_of('ApplicationRecord.transaction { 1 }')))
+      end
+    end
+
+    context 'when the block is not a transaction' do
+      it 'rejects a plain call, a literal receiver, and a block without a send' do
+        refute(subject.transaction_block?(block_of('save { 1 }')))
+        refute(subject.transaction_block?(block_of('1.transaction { 1 }')))
+        refute(subject.transaction_block?(block_without_send))
+      end
+    end
+
+    context 'when the node is not a block' do
+      it 'rejects a send node' do
+        refute(subject.transaction_block?(parse_source('transaction')))
+      end
     end
   end
 
   describe '#transaction_receiver?' do
-    it 'accepts an implicit, constant, or call receiver' do
-      assert(subject.transaction_receiver?(nil))
-      assert(subject.transaction_receiver?(parse_source('ApplicationRecord')))
-      assert(subject.transaction_receiver?(parse_source('record.save')))
+    context 'when the receiver is allowed' do
+      it 'accepts an implicit, constant, or call receiver' do
+        assert(subject.transaction_receiver?(nil))
+        assert(subject.transaction_receiver?(parse_source('ApplicationRecord')))
+        assert(subject.transaction_receiver?(parse_source('record.save')))
+      end
     end
 
-    it 'rejects a literal receiver' do
-      refute(subject.transaction_receiver?(parse_source('1')))
+    context 'when the receiver is a literal' do
+      it 'rejects a literal receiver' do
+        refute(subject.transaction_receiver?(parse_source('1')))
+      end
     end
   end
 
@@ -67,6 +106,15 @@ describe RuboCop::Cop::Munra::TransactionBlockMixin do
         assert_equal(:block, subject.direct_transaction_block_for(returned).type)
         assert(subject.exit_in_direct_transaction_body?(returned))
         assert(subject.exit_in_direct_transaction_body?(skipped))
+      end
+    end
+
+    context 'when return is inside a transaction numblock' do
+      let(:returned) { find_node('record.transaction { return _1 }', :return) }
+
+      it 'flags the exit' do
+        assert(subject.exit_in_direct_transaction_body?(returned))
+        assert_equal(:numblock, subject.direct_transaction_block_for(returned).type)
       end
     end
 

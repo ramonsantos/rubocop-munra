@@ -50,7 +50,10 @@ class RuboCop::Cop::Munra::AdminPolicy < RuboCop::Cop::Base
 
   def admin_policy_class?(node)
     name = node.identifier.source
-    name.end_with?('Policy') && !name.end_with?('ApplicationPolicy')
+    return false unless name.end_with?('Policy')
+    return false if name.end_with?('ApplicationPolicy')
+
+    name == 'Admin' || name.start_with?('Admin::') || name.split('::').include?('Admin')
   end
 
   def check_superclass(node)

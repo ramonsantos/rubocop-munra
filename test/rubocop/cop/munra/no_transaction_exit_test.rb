@@ -3,7 +3,7 @@
 require 'test_helper'
 
 describe RuboCop::Cop::Munra::NoTransactionExit do
-  subject do
+  let(:offenses) do
     inspect_cop(RuboCop::Cop::Munra::NoTransactionExit, source, 'app/models/foo.rb')
   end
 
@@ -17,10 +17,10 @@ describe RuboCop::Cop::Munra::NoTransactionExit do
     end
 
     it 'registers an offense' do
-      assert_equal(1, subject.size)
+      assert_equal(1, offenses.size)
       assert_equal(
         format(RuboCop::Cop::Munra::NoTransactionExit::MSG, keyword: :return),
-        subject.first.message
+        offenses.first.message
       )
     end
   end
@@ -35,11 +35,43 @@ describe RuboCop::Cop::Munra::NoTransactionExit do
     end
 
     it 'registers an offense' do
-      assert_equal(1, subject.size)
+      assert_equal(1, offenses.size)
       assert_equal(
         format(RuboCop::Cop::Munra::NoTransactionExit::MSG, keyword: :next),
-        subject.first.message
+        offenses.first.message
       )
+    end
+  end
+
+  context 'when the transaction aborts with ActiveRecord::Rollback' do
+    let(:source) do
+      <<~RUBY
+        ApplicationRecord.transaction do
+          raise ActiveRecord::Rollback
+        end
+
+        record.with_lock do
+          raise ActiveRecord::Rollback if skip?
+        end
+      RUBY
+    end
+
+    it 'registers nothing' do
+      assert_empty(offenses)
+    end
+  end
+
+  context 'when next is outside a transaction' do
+    let(:source) do
+      <<~RUBY
+        items.each do
+          next if skip?
+        end
+      RUBY
+    end
+
+    it 'registers nothing' do
+      assert_empty(offenses)
     end
   end
 
@@ -56,7 +88,7 @@ describe RuboCop::Cop::Munra::NoTransactionExit do
     end
 
     it 'registers nothing' do
-      assert_empty(subject)
+      assert_empty(offenses)
     end
   end
 end

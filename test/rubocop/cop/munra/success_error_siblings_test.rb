@@ -6,13 +6,6 @@ describe RuboCop::Cop::Munra::SuccessErrorSiblings do
   let(:cop_class) { RuboCop::Cop::Munra::SuccessErrorSiblings }
   let(:filename) { 'spec/services/foo_service_spec.rb' }
   let(:offenses) { inspect_cop(cop_class, source, filename) }
-  let(:cop) { cop_class.new(RuboCop::Config.new({}, '/')) }
-  let(:block_without_send) do
-    RuboCop::AST::BlockNode.new(
-      :block,
-      [nil, RuboCop::AST::Node.new(:args, []), nil]
-    )
-  end
 
   context 'when a restricted sibling context uses another name' do
     let(:source) do
@@ -135,9 +128,32 @@ describe RuboCop::Cop::Munra::SuccessErrorSiblings do
       RUBY
     end
 
-    it 'registers an offense for the unnamed sibling' do
-      assert_equal(1, offenses.size)
-      assert_equal(cop_class::MSG, offenses.first.message)
+    it 'ignores the unnamed sibling' do
+      assert_empty(offenses)
+    end
+  end
+
+  context 'when a sibling context uses an interpolated description' do
+    let(:source) do
+      <<~'RUBY'
+        RSpec.describe FooService do
+          describe '.call' do
+            context 'when success' do
+              it 'works' do
+              end
+            end
+
+            context "when #{name} fails" do
+              it 'fails' do
+              end
+            end
+          end
+        end
+      RUBY
+    end
+
+    it 'ignores the non-literal sibling' do
+      assert_empty(offenses)
     end
   end
 
@@ -167,7 +183,37 @@ describe RuboCop::Cop::Munra::SuccessErrorSiblings do
     end
   end
 
-  it 'rejects a sibling block that has no send' do
-    refute(cop.send(:context_block?, block_without_send))
+  context 'when a restricted group includes a context with a receiver' do
+    let(:source) do
+      <<~RUBY
+        RSpec.describe FooService do
+          describe '.call' do
+            context 'when success' do
+              it 'works' do
+              end
+            end
+
+            helper.context 'when validation fails' do
+              it 'fails' do
+              end
+            end
+          end
+        end
+      RUBY
+    end
+
+    it 'ignores the context with a receiver' do
+      assert_empty(offenses)
+    end
+  end
+
+  context 'when classifying a synthetic block without a send node' do
+    let(:cop) { RuboCop::Cop::Munra::SuccessErrorSiblings.new(RuboCop::Config.new) }
+
+    it 'rejects the block' do
+      def cop.expose_context_block?(node) = context_block?(node)
+
+      refute(cop.expose_context_block?(block_without_send))
+    end
   end
 end

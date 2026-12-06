@@ -4,8 +4,9 @@
 #
 # Single-line `let` declarations stay together without blank lines between them,
 # and they come before multi-line `let` blocks. A multi-line `let` has a blank
-# line before and after it. The blank line before it is unnecessary when the
-# previous line is empty or already opens the surrounding block.
+# line before it (unless the previous line is empty or opens the surrounding
+# block) and a blank line after it (unless the next line is blank or closes the
+# surrounding block with `end`).
 #
 # @example Single-line lets stay together
 #   # bad
@@ -21,7 +22,7 @@
 #     let(:role) { 'admin' }
 #   end
 #
-# @example Multi-line lets are surrounded by blank lines
+# @example Multi-line lets are padded
 #   # bad
 #   RSpec.describe Foo do
 #     let(:name) { 'Ada' }
@@ -37,7 +38,6 @@
 #     let(:profile) do
 #       { role: 'admin' }
 #     end
-#
 #   end
 #
 # @example Single-line lets come before multi-line lets
@@ -57,13 +57,13 @@
 #     let(:profile) do
 #       { role: 'admin' }
 #     end
-#
 #   end
 class RuboCop::Cop::Munra::LetLayout < RuboCop::Cop::Base
   include RuboCop::Cop::Munra::RSpecHelpers
 
   MSG_SINGLE_GAP = 'Do not add blank lines between single-line `let` declarations.'
-  MSG_MULTILINE_PAD = 'Add a blank line before and after multi-line `let` declarations.'
+  MSG_MULTILINE_LEADING = 'Add a blank line before multi-line `let` declarations.'
+  MSG_MULTILINE_TRAILING = 'Add a blank line after multi-line `let` declarations.'
   MSG_SINGLE_BEFORE_MULTILINE = 'Single-line `let` declarations must come before multi-line `let` blocks.'
 
   def on_block(node)
@@ -127,21 +127,24 @@ class RuboCop::Cop::Munra::LetLayout < RuboCop::Cop::Base
   def add_leading_multiline_padding_offense(let_node)
     previous_line = let_node.loc.line - 1
     return unless previous_line.positive?
-    return unless multiline_let_needs_leading_padding?(let_node, previous_line, processed_source)
+    return unless multiline_let_needs_leading_padding?(previous_line)
 
-    add_offense(let_node, message: MSG_MULTILINE_PAD)
+    add_offense(let_node, message: MSG_MULTILINE_LEADING)
   end
 
   def add_trailing_multiline_padding_offense(let_node)
     next_line = let_node.loc.end.line + 1
     return if next_line > processed_source.lines.length
-    return if processed_source.lines[next_line - 1].strip.empty?
 
-    add_offense(let_node, message: MSG_MULTILINE_PAD)
+    next_source = processed_source.lines[next_line - 1]
+    return if next_source.strip.empty?
+    return if next_source.strip == 'end'
+
+    add_offense(let_node, message: MSG_MULTILINE_TRAILING)
   end
 
-  def multiline_let_needs_leading_padding?(_let_node, previous_line, source)
-    previous_source = source.lines[previous_line - 1]
+  def multiline_let_needs_leading_padding?(previous_line)
+    previous_source = processed_source.lines[previous_line - 1]
     return false if previous_source.strip.empty?
     return false if block_opener_line?(previous_source)
 

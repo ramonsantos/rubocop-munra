@@ -3,6 +3,9 @@
 # A model with an `email` attribute must validate it with `EmailFormatValidator`
 # (unless Devise `:validatable` is enabled).
 #
+# Detection is based on `validates :email` (or the configured Attribute) in the
+# class body. Schema-only / DB columns without a `validates` call are out of scope.
+#
 # @example
 #   # bad
 #   class Foo < ApplicationRecord
@@ -20,8 +23,7 @@
 #     devise :database_authenticatable, :validatable
 #   end
 class RuboCop::Cop::Munra::EmailFormat < RuboCop::Cop::Base
-  MSG = 'Models with an %<attribute>s attribute need `validates_with %<validator>s` ' \
-        '(unless using Devise :%<devise_module>s).'
+  MSG = 'Models with an %<attribute>s attribute need `validates_with %<validator>s` (unless using Devise :%<devise_module>s).'
 
   def on_class(node)
     return unless model_with_email?(node)

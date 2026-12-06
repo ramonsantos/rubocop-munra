@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require 'yaml'
 
 describe 'loading rubocop-munra' do
   context 'when constants are loaded' do
     it 'defines the helpers and the plugin' do
       assert(RuboCop::Cop::Munra::AddressStateSelect)
       assert(RuboCop::Cop::Munra::AdminPolicy)
+      assert(RuboCop::Cop::Munra::BodyStatements)
       assert(RuboCop::Cop::Munra::BuiltinValidationOptions)
       assert(RuboCop::Cop::Munra::ClassBodyHelper)
       assert(RuboCop::Cop::Munra::CustomValidator)
@@ -15,9 +15,7 @@ describe 'loading rubocop-munra' do
       assert(RuboCop::Cop::Munra::FlashSuccessLocaleName)
       assert(RuboCop::Cop::Munra::FlashSuccessName)
       assert(RuboCop::Cop::Munra::FullErrorMessages)
-
       assert(RuboCop::Cop::Munra::LetLayout)
-
       assert(RuboCop::Cop::Munra::NamedSubjectLayout)
       assert(RuboCop::Cop::Munra::NoHumanAttributeName)
       assert(RuboCop::Cop::Munra::NoInlineValidation)
@@ -50,9 +48,7 @@ describe 'loading rubocop-munra' do
       assert_equal(true, subject.dig('Munra/FlashSuccessLocaleName', 'Enabled'))
       assert_equal(true, subject.dig('Munra/FlashSuccessName', 'Enabled'))
       assert_equal(true, subject.dig('Munra/FullErrorMessages', 'Enabled'))
-
       assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
-
       assert_equal(true, subject.dig('Munra/NamedSubjectLayout', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NoHumanAttributeName', 'Enabled'))
       assert_equal(true, subject.dig('Munra/NoInlineValidation', 'Enabled'))
@@ -62,6 +58,25 @@ describe 'loading rubocop-munra' do
       assert_equal(true, subject.dig('Munra/NoTransactionExit', 'Enabled'))
       assert_equal(true, subject.dig('Munra/ServiceObject', 'Enabled'))
       assert_equal(true, subject.dig('Munra/SuccessErrorSiblings', 'Enabled'))
+    end
+
+    it 'sets VersionAdded and Include defaults for scoped cops' do
+      assert_equal('0.2.0', subject.dig('Munra/NoSpecMethod', 'VersionAdded'))
+      assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NoSpecMethod', 'Include'))
+      assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/LetLayout', 'Include'))
+      assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NamedSubjectLayout', 'Include'))
+      assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/SuccessErrorSiblings', 'Include'))
+      assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/FullErrorMessages', 'Include'))
+      assert_equal(['**/spec/**/*.rb'], subject.dig('Munra/NoSharedExamples', 'Include'))
+      assert_equal(['**/*.erb', '**/*.html.erb'], subject.dig('Munra/AddressStateSelect', 'Include'))
+      assert_equal(['config/locales/**/*.yml'], subject.dig('Munra/FlashSuccessLocaleName', 'Include'))
+      assert_equal(['app/policies/admin/**/*.rb'], subject.dig('Munra/AdminPolicy', 'Include'))
+      assert_equal(['app/validators/**/*.rb'], subject.dig('Munra/CustomValidator', 'Include'))
+      assert(subject.dig('Munra/BuiltinValidationOptions', 'AllowedKeys'))
+      assert(subject.dig('Munra/NamedSubjectLayout', 'HttpMethods'))
+      assert(subject.dig('Munra/NoSharedExamples', 'ForbiddenMethods'))
+      assert(subject.dig('Munra/NoTransactionExit', 'TransactionMethods'))
+      assert(subject.dig('Munra/SuccessErrorSiblings', 'AllowedContextNames'))
     end
   end
 end

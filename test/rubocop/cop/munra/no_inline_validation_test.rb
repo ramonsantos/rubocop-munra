@@ -30,4 +30,18 @@ describe RuboCop::Cop::Munra::NoInlineValidation do
       assert_empty(offenses)
     end
   end
+
+  context 'when validates_with is used instead' do
+    let(:source) do
+      <<~RUBY
+        class Foo < ApplicationRecord
+          validates_with FooValidator
+        end
+      RUBY
+    end
+
+    it 'does not register an offense' do
+      assert_empty(offenses)
+    end
+  end
 end

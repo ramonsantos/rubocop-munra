@@ -51,7 +51,7 @@ class RuboCop::Cop::Munra::CustomValidator < RuboCop::Cop::Base
 
   def valid_validator_superclass?(const_node)
     return false unless const_node&.const_type?
-    return false if const_node.source&.include?(forbidden_superclass_pattern)
+    return false if const_node.source.include?(forbidden_superclass_pattern)
     return true if const_node.source == required_superclass
     return true if const_node.short_name.to_s.end_with?('Validator')
 

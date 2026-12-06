@@ -7,6 +7,19 @@ on:
       - 'config/default.yml'
       - 'docs/**'
       - 'lib/rubocop/cop/munra/**'
+      - 'lib/rubocop/munra/**'
+      - 'Rakefile'
+      - 'antora-playbook.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'config/default.yml'
+      - 'docs/**'
+      - 'lib/rubocop/cop/munra/**'
+      - 'lib/rubocop/munra/**'
+      - 'Rakefile'
       - 'antora-playbook.yml'
       - 'package.json'
       - 'package-lock.json'
@@ -14,7 +27,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: github-pages
+  group: github-pages-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -39,6 +52,9 @@ jobs:
       - name: Generate cop documentation
         run: bundle exec rake generate_cops_documentation
 
+      - name: Assert generated docs are committed
+        run: git diff --exit-code -- docs/modules/ROOT/pages/cops.adoc docs/modules/ROOT/pages/cops_munra.adoc
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -52,14 +68,17 @@ jobs:
         run: npx antora antora-playbook.yml
 
       - name: Configure Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
           path: build/site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

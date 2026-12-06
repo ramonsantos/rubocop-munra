@@ -2,6 +2,10 @@
 
 # A success flash `t` / `I18n.t` call must pass the configured interpolation key.
 #
+# Only `notice:` keyword pairs are in scope (for example
+# `redirect_to path, notice: t(...)`). Assignments such as
+# `flash[:notice] = t(...)`, `flash.now[:notice]`, and `alert:` are out of scope.
+#
 # @example
 #   # bad
 #   redirect_to root_path, notice: t('messages.success')

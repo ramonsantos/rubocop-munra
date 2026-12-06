@@ -3,7 +3,7 @@
 require 'test_helper'
 
 describe RuboCop::Cop::Munra::NoLeadingDot do
-  subject { inspect_cop(RuboCop::Cop::Munra::NoLeadingDot, source) }
+  let(:offenses) { inspect_cop(RuboCop::Cop::Munra::NoLeadingDot, source) }
 
   context 'when a method chain breaks with a leading dot' do
     let(:source) do
@@ -14,8 +14,51 @@ describe RuboCop::Cop::Munra::NoLeadingDot do
     end
 
     it 'registers an offense' do
-      assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::NoLeadingDot::MSG, subject.first.message)
+      assert_equal(1, offenses.size)
+      assert_equal(RuboCop::Cop::Munra::NoLeadingDot::MSG, offenses.first.message)
+    end
+  end
+
+  context 'when a safe-navigation chain breaks with a leading dot' do
+    let(:source) do
+      <<~RUBY
+        foo
+          &.bar
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, offenses.size)
+      assert_equal(RuboCop::Cop::Munra::NoLeadingDot::MSG, offenses.first.message)
+    end
+  end
+
+  context 'when the chain uses a trailing dot' do
+    let(:source) do
+      <<~RUBY
+        foo.
+          bar
+      RUBY
+    end
+
+    it 'registers nothing' do
+      assert_empty(offenses)
+    end
+  end
+
+  context 'when a multiline string contains a leading-dot-looking line' do
+    let(:source) do
+      <<~RUBY
+        text = "
+          .not_an_offense
+        "
+        foo.
+          bar
+      RUBY
+    end
+
+    it 'registers nothing for the string content' do
+      assert_empty(offenses)
     end
   end
 
@@ -29,7 +72,8 @@ describe RuboCop::Cop::Munra::NoLeadingDot do
     end
 
     it 'registers only the real leading-dot offense' do
-      assert_equal(1, subject.size)
+      assert_equal(1, offenses.size)
+      assert_equal(RuboCop::Cop::Munra::NoLeadingDot::MSG, offenses.first.message)
     end
   end
 end

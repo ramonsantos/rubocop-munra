@@ -75,7 +75,21 @@ describe RuboCop::Cop::Munra::NoSharedExamples do
     end
   end
 
-  context 'when a forbidden method has a non-send receiver' do
+  context 'when shared_examples is called on RSpec' do
+    let(:source) do
+      <<~RUBY
+        RSpec.shared_examples 'a model' do
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(offense_message, subject.first.message)
+    end
+  end
+
+  context 'when a forbidden method has a non-RSpec constant receiver' do
     let(:source) do
       <<~RUBY
         Helper.shared_examples 'a model'
