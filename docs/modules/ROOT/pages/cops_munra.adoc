@@ -674,6 +674,38 @@ end
 | Array
 |===
 
+[#munranocurrentdateinsystemspec]
+== Munra/NoCurrentDateInSystemSpec
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Disallow `Date.current` and `Date.today` in system specs.
+
+Prefer fixed dates so system specs stay deterministic.
+
+[#examples-munranocurrentdateinsystemspec]
+=== Examples
+
+[source,ruby]
+----
+# bad
+fill_in 'Date', with: Date.current
+
+# bad
+fill_in 'Date', with: Date.today
+
+# good
+fill_in 'Date', with: Date.new(2024, 1, 15)
+----
+
 [#munranohumanattributename]
 == Munra/NoHumanAttributeName
 
