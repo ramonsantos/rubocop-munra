@@ -790,6 +790,64 @@ user.
   name
 ----
 
+[#munranomixedexamplesiblings]
+== Munra/NoMixedExampleSiblings
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Do not mix an `it` / `specify` / `example` with a sibling `context` or
+`describe`. Wrap the bare example in its own grouping block.
+
+[#examples-munranomixedexamplesiblings]
+=== Examples
+
+[source,ruby]
+----
+# bad
+RSpec.describe FooJob do
+  context 'when success' do
+    it 'performs the job' do
+    end
+
+    context 'when broadcasting feedback' do
+      it 'broadcasts a toast' do
+      end
+    end
+  end
+end
+
+# good
+RSpec.describe FooJob do
+  context 'when success' do
+    context 'when performing the job' do
+      it 'performs the job' do
+      end
+    end
+
+    context 'when broadcasting feedback' do
+      it 'broadcasts a toast' do
+      end
+    end
+  end
+end
+
+# good
+RSpec.describe FooJob do
+  context 'when success' do
+    it 'performs the job' do
+    end
+  end
+end
+----
+
 [#munranosharedexamples]
 == Munra/NoSharedExamples
 
@@ -948,6 +1006,50 @@ end
 
 | TransactionMethods
 | `transaction`, `with_lock`
+| Array
+|===
+
+[#munrapolicyblankdeny]
+== Munra/PolicyBlankDeny
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Flags `return true` when a configured blank attribute guard is present — blank must deny.
+
+[#examples-munrapolicyblankdeny]
+=== Examples
+
+[source,ruby]
+----
+# bad
+return true if record.account_id.blank?
+
+# bad
+return true unless record.employee_id.present?
+
+# good
+return false if record.account_id.blank?
+
+# good
+return true if same_account?
+----
+
+[#configurable-attributes-munrapolicyblankdeny]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| BlankAttributes
+| `account_id`, `employee_id`
 | Array
 |===
 
