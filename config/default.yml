@@ -27,6 +27,11 @@ Munra/AdminPolicy:
     - edit?
   AllowedResolveFiles: []
 
+Munra/BrazilianStateInclusion:
+  Enabled: true
+  Attribute: address_state
+  InclusionConstant: BrazilianState::CODES
+
 Munra/BuiltinValidationOptions:
   Description: Prefer validates_with for custom validations instead of shorthand keys.
   Enabled: true

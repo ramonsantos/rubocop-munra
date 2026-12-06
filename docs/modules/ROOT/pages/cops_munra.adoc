@@ -120,12 +120,59 @@ end
 | String
 
 | ForbiddenMethods
-| `new?`, `edit?`, `secretary?`, `teacher?`, `same_account?`
+| `new?`, `edit?`
 | Array
 
 | AllowedResolveFiles
 | `[]`
 | Array
+|===
+
+[#munrabrazilianstateinclusion]
+== Munra/BrazilianStateInclusion
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+`address_state` (or the configured Attribute) must validate inclusion in
+`BrazilianState::CODES` (or the configured InclusionConstant).
+
+[#examples-munrabrazilianstateinclusion]
+=== Examples
+
+[source,ruby]
+----
+# bad
+class Foo < ApplicationRecord
+  validates :address_state, presence: true
+end
+
+# good
+class Foo < ApplicationRecord
+  validates :address_state, presence: true, inclusion: { in: BrazilianState::CODES }
+end
+----
+
+[#configurable-attributes-munrabrazilianstateinclusion]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| Attribute
+| `address_state`
+| String
+
+| InclusionConstant
+| `BrazilianState::CODES`
+| String
 |===
 
 [#munrabuiltinvalidationoptions]
