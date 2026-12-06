@@ -4,6 +4,8 @@ require 'test_helper'
 
 describe RuboCop::Cop::Munra::NoHumanAttributeName do
   let(:filename) { 'app/helpers/foo_helper.rb' }
+  let(:offense_message) { "Use `I18n.t('activerecord.attributes...')` instead of `human_attribute_name`." }
+
   let(:offenses) do
     inspect_cop(RuboCop::Cop::Munra::NoHumanAttributeName, source, filename)
   end
@@ -13,7 +15,7 @@ describe RuboCop::Cop::Munra::NoHumanAttributeName do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::NoHumanAttributeName::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 
@@ -43,7 +45,7 @@ describe RuboCop::Cop::Munra::NoHumanAttributeName do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::NoHumanAttributeName::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 

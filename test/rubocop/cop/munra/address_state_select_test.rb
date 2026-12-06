@@ -163,6 +163,7 @@ describe RuboCop::Cop::Munra::AddressStateSelect do
         'OptionsCall' => 'StateList.for_select'
       }
     end
+
     let(:source) do
       <<~ERB
         <%= form.text_field :state %>
@@ -184,6 +185,7 @@ describe RuboCop::Cop::Munra::AddressStateSelect do
         'OptionsCall' => 'StateList.for_select'
       }
     end
+
     let(:source) do
       <<~ERB
         <%= form.select :state, StateList.for_select %>

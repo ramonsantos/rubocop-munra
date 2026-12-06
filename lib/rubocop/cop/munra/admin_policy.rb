@@ -59,7 +59,7 @@ class RuboCop::Cop::Munra::AdminPolicy < RuboCop::Cop::Base
   end
 
   def forbidden_methods
-    cop_config.fetch('ForbiddenMethods', %w[new? edit?]).map(&:to_sym)
+    cop_config.fetch('ForbiddenMethods', ['new?', 'edit?']).map(&:to_sym)
   end
 
   def admin_policy_class?(node)

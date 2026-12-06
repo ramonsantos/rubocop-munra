@@ -3,6 +3,7 @@
 require 'test_helper'
 
 describe RuboCop::Cop::Munra::NoLeadingDot do
+  let(:offense_message) { 'Do not break method chains with a leading dot on a new line.' }
   let(:offenses) { inspect_cop(RuboCop::Cop::Munra::NoLeadingDot, source) }
 
   context 'when a method chain breaks with a leading dot' do
@@ -15,7 +16,7 @@ describe RuboCop::Cop::Munra::NoLeadingDot do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::NoLeadingDot::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 
@@ -29,7 +30,7 @@ describe RuboCop::Cop::Munra::NoLeadingDot do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::NoLeadingDot::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 
@@ -73,7 +74,7 @@ describe RuboCop::Cop::Munra::NoLeadingDot do
 
     it 'registers only the real leading-dot offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::NoLeadingDot::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 end

@@ -9,11 +9,11 @@
 # `example?` and `let?` require a nil receiver (plain `it` / `let`).
 module RuboCop::Cop::Munra::RSpecHelpers
   # Example-group method names treated as a group.
-  EXAMPLE_GROUP_METHODS = %i[describe context].freeze
+  EXAMPLE_GROUP_METHODS = [:describe, :context].freeze
   # Example method names treated as one example.
-  EXAMPLE_METHODS = %i[it specify example].freeze
+  EXAMPLE_METHODS = [:it, :specify, :example].freeze
   # Memoized helper method names.
-  LET_METHODS = %i[let let!].freeze
+  LET_METHODS = [:let, :let!].freeze
 
   private
 

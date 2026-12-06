@@ -51,7 +51,6 @@ class RuboCop::Cop::Munra::FlashSuccessLocaleName < RuboCop::Cop::Base
   end
 
   def required_interpolation
-    # rubocop:disable-next Style/FormatStringToken -- I18n interpolation token, not Kernel#format
     cop_config.fetch('RequiredInterpolation', '%{name}')
   end
 

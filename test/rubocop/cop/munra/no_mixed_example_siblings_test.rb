@@ -7,6 +7,10 @@ describe RuboCop::Cop::Munra::NoMixedExampleSiblings do
   let(:filename) { 'spec/jobs/foo_job_spec.rb' }
   let(:offenses) { inspect_cop(cop_class, source, filename) }
 
+  let(:offense_message) do
+    'Do not place `it` / `specify` as a sibling of `context` / `describe`. Wrap the example in a `context`.'
+  end
+
   context 'when an it is a sibling of a nested context' do
     let(:source) do
       <<~RUBY
@@ -26,7 +30,7 @@ describe RuboCop::Cop::Munra::NoMixedExampleSiblings do
 
     it 'registers an offense on the sibling example' do
       assert_equal(1, offenses.size)
-      assert_equal(cop_class::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 
@@ -47,7 +51,7 @@ describe RuboCop::Cop::Munra::NoMixedExampleSiblings do
 
     it 'registers an offense on the sibling example' do
       assert_equal(1, offenses.size)
-      assert_equal(cop_class::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 

@@ -16,7 +16,7 @@
 class RuboCop::Cop::Munra::FlashSuccessName < RuboCop::Cop::Base
   MSG = 'Flash success messages must include `%<key>s:` in the `I18n.t` / `t` call.'
 
-  I18N_METHODS = %i[t translate].freeze
+  I18N_METHODS = [:t, :translate].freeze
   RESTRICT_ON_SEND = I18N_METHODS
 
   def on_send(node)
@@ -36,7 +36,6 @@ class RuboCop::Cop::Munra::FlashSuccessName < RuboCop::Cop::Base
     cop_config.fetch('LocaleKeyFragment', 'success')
   end
 
-  # rubocop:disable-next Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def i18n_success_without_name?(node)
     return false unless i18n_call?(node)
 

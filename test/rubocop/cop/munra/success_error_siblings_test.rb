@@ -5,6 +5,7 @@ require 'test_helper'
 describe RuboCop::Cop::Munra::SuccessErrorSiblings do
   let(:cop_class) { RuboCop::Cop::Munra::SuccessErrorSiblings }
   let(:filename) { 'spec/services/foo_service_spec.rb' }
+  let(:offense_message) { 'Sibling `context` blocks must be `when success` or `when error` only.' }
   let(:offenses) { inspect_cop(cop_class, source, filename) }
 
   context 'when a restricted sibling context uses another name' do
@@ -28,7 +29,7 @@ describe RuboCop::Cop::Munra::SuccessErrorSiblings do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(cop_class::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 
@@ -105,7 +106,7 @@ describe RuboCop::Cop::Munra::SuccessErrorSiblings do
 
     it 'registers an offense only on the invalid context' do
       assert_equal(1, offenses.size)
-      assert_equal(cop_class::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 

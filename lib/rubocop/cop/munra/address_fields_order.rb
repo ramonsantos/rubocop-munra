@@ -34,7 +34,7 @@ class RuboCop::Cop::Munra::AddressFieldsOrder < RuboCop::Cop::Base
   def ordered_fields
     cop_config.fetch(
       'OrderedFields',
-      %w[address_zip_code address_state address_city address_district address_street address_number address_complement]
+      ['address_zip_code', 'address_state', 'address_city', 'address_district', 'address_street', 'address_number', 'address_complement']
     ).map(&:to_sym)
   end
 

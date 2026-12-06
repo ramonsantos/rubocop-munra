@@ -5,6 +5,9 @@ require 'test_helper'
 describe RuboCop::Cop::Munra::LiteralExpectation do
   subject { inspect_cop(RuboCop::Cop::Munra::LiteralExpectation, source, filename, cop_config) }
 
+  let(:format_cpf_message) { 'Use literal values in expectations instead of `format_cpf`.' }
+  let(:format_phone_message) { 'Use literal values in expectations instead of `format_phone`.' }
+  let(:i18n_message) { 'Use literal values in expectations instead of `I18n.t`.' }
   let(:filename) { 'spec/models/foo_spec.rb' }
   let(:cop_config) { {} }
 
@@ -17,7 +20,7 @@ describe RuboCop::Cop::Munra::LiteralExpectation do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal('Use literal values in expectations instead of `I18n.t`.', subject.first.message)
+      assert_equal(i18n_message, subject.first.message)
     end
   end
 
@@ -30,11 +33,13 @@ describe RuboCop::Cop::Munra::LiteralExpectation do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal('Use literal values in expectations instead of `I18n.t`.', subject.first.message)
+      assert_equal(i18n_message, subject.first.message)
     end
   end
 
   context 'when expect uses bare t' do
+    let(:expected_message) { 'Use literal values in expectations instead of `t`.' }
+
     let(:source) do
       <<~RUBY
         expect(t('foo.bar')).to eq('bar')
@@ -43,7 +48,7 @@ describe RuboCop::Cop::Munra::LiteralExpectation do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal('Use literal values in expectations instead of `t`.', subject.first.message)
+      assert_equal(expected_message, subject.first.message)
     end
   end
 
@@ -56,12 +61,13 @@ describe RuboCop::Cop::Munra::LiteralExpectation do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal('Use literal values in expectations instead of `format_cpf`.', subject.first.message)
+      assert_equal(format_cpf_message, subject.first.message)
     end
   end
 
   context 'when ForbiddenFormatters is overridden' do
     let(:cop_config) { { 'ForbiddenFormatters' => ['format_phone'] } }
+
     let(:source) do
       <<~RUBY
         expect(format_phone(user.phone)).to eq('(11) 99999-9999')
@@ -70,7 +76,7 @@ describe RuboCop::Cop::Munra::LiteralExpectation do
 
     it 'registers an offense for the configured formatter' do
       assert_equal(1, subject.size)
-      assert_equal('Use literal values in expectations instead of `format_phone`.', subject.first.message)
+      assert_equal(format_phone_message, subject.first.message)
     end
   end
 
@@ -131,6 +137,7 @@ describe RuboCop::Cop::Munra::LiteralExpectation do
         node.method_name == :expect
       end
     end
+
     let(:nested_send) do
       parent = expect_without_args
       Class.new do

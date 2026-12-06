@@ -8,6 +8,10 @@ describe RuboCop::Cop::Munra::EmailFormat do
   let(:cop_config) { {} }
   let(:filename) { 'app/models/foo.rb' }
 
+  let(:offense_message) do
+    'Models with an email attribute need `validates_with EmailFormatValidator` (unless using Devise :validatable).'
+  end
+
   context 'when a model validates email without EmailFormatValidator' do
     let(:source) do
       <<~RUBY
@@ -19,11 +23,7 @@ describe RuboCop::Cop::Munra::EmailFormat do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Models with an email attribute need `validates_with EmailFormatValidator` ' \
-        '(unless using Devise :validatable).',
-        subject.first.message
-      )
+      assert_equal(offense_message, subject.first.message)
     end
   end
 
@@ -147,6 +147,11 @@ describe RuboCop::Cop::Munra::EmailFormat do
 
   context 'when Attribute is overridden' do
     let(:cop_config) { { 'Attribute' => 'mail' } }
+
+    let(:offense_message) do
+      'Models with an mail attribute need `validates_with EmailFormatValidator` (unless using Devise :validatable).'
+    end
+
     let(:source) do
       <<~RUBY
         class Foo < ApplicationRecord
@@ -157,16 +162,13 @@ describe RuboCop::Cop::Munra::EmailFormat do
 
     it 'registers an offense for the configured attribute' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Models with an mail attribute need `validates_with EmailFormatValidator` ' \
-        '(unless using Devise :validatable).',
-        subject.first.message
-      )
+      assert_equal(offense_message, subject.first.message)
     end
   end
 
   context 'when Validator is overridden' do
     let(:cop_config) { { 'Validator' => 'CustomEmailValidator' } }
+
     let(:source) do
       <<~RUBY
         class Foo < ApplicationRecord
@@ -183,6 +185,7 @@ describe RuboCop::Cop::Munra::EmailFormat do
 
   context 'when DeviseSkipModule is overridden' do
     let(:cop_config) { { 'DeviseSkipModule' => 'custom_validatable' } }
+
     let(:source) do
       <<~RUBY
         class User < ApplicationRecord

@@ -5,8 +5,11 @@ require 'test_helper'
 describe RuboCop::Cop::Munra::ServiceObject do
   subject { inspect_cop(RuboCop::Cop::Munra::ServiceObject, source, filename, cop_config) }
 
-  let(:filename) { 'app/services/foo_service.rb' }
+  let(:call_public_message) { '`call` must be declared below `private`.' }
   let(:cop_config) { {} }
+  let(:filename) { 'app/services/foo_service.rb' }
+  let(:self_call_message) { 'Do not redefine `self.call`; use `ApplicationService.call`.' }
+  let(:superclass_message) { 'Service must inherit from `ApplicationService`.' }
 
   context 'when a Service class omits the expected superclass' do
     let(:source) do
@@ -18,10 +21,7 @@ describe RuboCop::Cop::Munra::ServiceObject do
 
     it 'registers a superclass offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(RuboCop::Cop::Munra::ServiceObject::MSG_SUPER, superclass: 'ApplicationService'),
-        subject.first.message
-      )
+      assert_equal(superclass_message, subject.first.message)
     end
   end
 
@@ -35,10 +35,7 @@ describe RuboCop::Cop::Munra::ServiceObject do
 
     it 'registers a superclass offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(RuboCop::Cop::Munra::ServiceObject::MSG_SUPER, superclass: 'ApplicationService'),
-        subject.first.message
-      )
+      assert_equal(superclass_message, subject.first.message)
     end
   end
 
@@ -129,10 +126,7 @@ describe RuboCop::Cop::Munra::ServiceObject do
 
     it 'registers a superclass offense for the configured suffix' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(RuboCop::Cop::Munra::ServiceObject::MSG_SUPER, superclass: 'ApplicationService'),
-        subject.first.message
-      )
+      assert_equal(superclass_message, subject.first.message)
     end
   end
 
@@ -153,10 +147,7 @@ describe RuboCop::Cop::Munra::ServiceObject do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(RuboCop::Cop::Munra::ServiceObject::MSG_SELF_CALL, superclass: 'ApplicationService'),
-        subject.first.message
-      )
+      assert_equal(self_call_message, subject.first.message)
     end
   end
 
@@ -191,7 +182,7 @@ describe RuboCop::Cop::Munra::ServiceObject do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::ServiceObject::MSG_CALL_PUBLIC, subject.first.message)
+      assert_equal(call_public_message, subject.first.message)
     end
   end
 
@@ -208,7 +199,7 @@ describe RuboCop::Cop::Munra::ServiceObject do
 
     it 'registers a public call offense' do
       assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::ServiceObject::MSG_CALL_PUBLIC, subject.first.message)
+      assert_equal(call_public_message, subject.first.message)
     end
   end
 

@@ -49,7 +49,7 @@ class RuboCop::Cop::Munra::NamedSubjectLayout < RuboCop::Cop::Base
   MSG_FIRST = '`subject` must be the first declaration in the example group.'
   MSG_REPEAT = 'Use the named subject `%<name>s` in the expectation instead of repeating its body.'
 
-  SUBJECT_METHODS = %i[subject subject!].freeze
+  SUBJECT_METHODS = [:subject, :subject!].freeze
 
   def on_block(node)
     check_example_group(node) if example_group?(node)
@@ -59,7 +59,7 @@ class RuboCop::Cop::Munra::NamedSubjectLayout < RuboCop::Cop::Base
   private
 
   def http_methods
-    Array(cop_config.fetch('HttpMethods', %w[get post put patch delete])).map(&:to_sym)
+    Array(cop_config.fetch('HttpMethods', ['get', 'post', 'put', 'patch', 'delete'])).map(&:to_sym)
   end
 
   def check_example_group(node)
@@ -165,15 +165,13 @@ class RuboCop::Cop::Munra::NamedSubjectLayout < RuboCop::Cop::Base
   def actionable_expression?(node)
     return false unless node.send_type?
 
-    described_class_call?(node) ||
-      (node.receiver.nil? && http_methods.include?(node.method_name)) ||
-      (node.method_name == :call && node.receiver&.const_type?)
+    described_class_call?(node) || (node.receiver.nil? && http_methods.include?(node.method_name)) || (node.method_name == :call && node.receiver&.const_type?)
   end
 
   def described_class_call?(node)
     return true if node.method_name == :call && described_class_receiver?(node.receiver)
 
-    %i[perform_now perform_later].include?(node.method_name) && described_class_receiver?(node.receiver)
+    [:perform_now, :perform_later].include?(node.method_name) && described_class_receiver?(node.receiver)
   end
 
   def described_class_receiver?(receiver)

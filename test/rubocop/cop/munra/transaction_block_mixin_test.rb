@@ -29,10 +29,7 @@ describe RuboCop::Cop::Munra::TransactionBlockMixin do
   describe '#transaction_methods' do
     context 'when the host has no cop_config' do
       it 'falls back to TRANSACTION_METHODS' do
-        assert_equal(
-          RuboCop::Cop::Munra::TransactionBlockMixin::TRANSACTION_METHODS,
-          subject.transaction_methods
-        )
+        assert_equal([:transaction, :with_lock], subject.transaction_methods)
       end
     end
 
@@ -42,7 +39,7 @@ describe RuboCop::Cop::Munra::TransactionBlockMixin do
           include(RuboCop::Cop::Munra::TransactionBlockMixin)
 
           def cop_config
-            { 'TransactionMethods' => %w[transaction] }
+            { 'TransactionMethods' => ['transaction'] }
           end
 
           public :transaction_methods, :transaction_block?
@@ -50,7 +47,7 @@ describe RuboCop::Cop::Munra::TransactionBlockMixin do
       end
 
       it 'uses the configured method list' do
-        assert_equal(%i[transaction], subject.transaction_methods)
+        assert_equal([:transaction], subject.transaction_methods)
         assert(subject.transaction_block?(block_of('transaction { 1 }')))
         refute(subject.transaction_block?(block_of('record.with_lock { 1 }')))
       end

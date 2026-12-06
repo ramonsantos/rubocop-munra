@@ -7,6 +7,8 @@ describe RuboCop::Cop::Munra::CustomValidator do
 
   let(:cop_config) { {} }
   let(:filename) { 'app/validators/foo_validator.rb' }
+  let(:offense_message) { 'Custom validators must inherit from `ActiveModel::Validator`.' }
+  let(:validate_message) { 'Custom validators must implement `validate(record)`.' }
 
   context 'when a Validator inherits from EachValidator' do
     let(:source) do
@@ -18,7 +20,7 @@ describe RuboCop::Cop::Munra::CustomValidator do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal('Custom validators must inherit from `ActiveModel::Validator`.', subject.first.message)
+      assert_equal(offense_message, subject.first.message)
     end
   end
 
@@ -47,7 +49,7 @@ describe RuboCop::Cop::Munra::CustomValidator do
 
     it 'registers an offense for the missing method' do
       assert_equal(1, subject.size)
-      assert_equal('Custom validators must implement `validate(record)`.', subject.first.message)
+      assert_equal(validate_message, subject.first.message)
     end
   end
 
@@ -89,7 +91,7 @@ describe RuboCop::Cop::Munra::CustomValidator do
 
     it 'registers an offense for the superclass' do
       assert_equal(1, subject.size)
-      assert_equal('Custom validators must inherit from `ActiveModel::Validator`.', subject.first.message)
+      assert_equal(offense_message, subject.first.message)
     end
   end
 
@@ -105,7 +107,7 @@ describe RuboCop::Cop::Munra::CustomValidator do
 
     it 'registers an offense for the superclass' do
       assert_equal(1, subject.size)
-      assert_equal('Custom validators must inherit from `ActiveModel::Validator`.', subject.first.message)
+      assert_equal(offense_message, subject.first.message)
     end
   end
 
@@ -121,12 +123,13 @@ describe RuboCop::Cop::Munra::CustomValidator do
 
     it 'registers an offense for the superclass' do
       assert_equal(1, subject.size)
-      assert_equal('Custom validators must inherit from `ActiveModel::Validator`.', subject.first.message)
+      assert_equal(offense_message, subject.first.message)
     end
   end
 
   context 'when RequiredSuperclass is overridden' do
     let(:cop_config) { { 'RequiredSuperclass' => 'Custom::Validator' } }
+
     let(:source) do
       <<~RUBY
         class FooValidator < Custom::Validator
@@ -143,6 +146,7 @@ describe RuboCop::Cop::Munra::CustomValidator do
 
   context 'when ForbiddenSuperclassPattern is overridden' do
     let(:cop_config) { { 'ForbiddenSuperclassPattern' => 'LegacyValidator' } }
+
     let(:source) do
       <<~RUBY
         class FooValidator < ActiveModel::LegacyValidator
@@ -154,12 +158,13 @@ describe RuboCop::Cop::Munra::CustomValidator do
 
     it 'registers an offense for the forbidden superclass' do
       assert_equal(1, subject.size)
-      assert_equal('Custom validators must inherit from `ActiveModel::Validator`.', subject.first.message)
+      assert_equal(offense_message, subject.first.message)
     end
   end
 
   context 'when RequiredMethod is overridden' do
     let(:cop_config) { { 'RequiredMethod' => 'call' } }
+
     let(:source) do
       <<~RUBY
         class FooValidator < ActiveModel::Validator
@@ -186,13 +191,7 @@ describe RuboCop::Cop::Munra::CustomValidator do
 
     it 'registers a superclass offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(
-          RuboCop::Cop::Munra::CustomValidator::MSG_SUPER,
-          superclass: 'ActiveModel::Validator'
-        ),
-        subject.first.message
-      )
+      assert_equal(offense_message, subject.first.message)
     end
   end
 end

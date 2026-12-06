@@ -5,8 +5,13 @@ require 'test_helper'
 describe RuboCop::Cop::Munra::AdminPolicy do
   subject { inspect_cop(RuboCop::Cop::Munra::AdminPolicy, source, filename, cop_config) }
 
-  let(:filename) { 'app/policies/admin/foo_policy.rb' }
   let(:cop_config) { {} }
+  let(:filename) { 'app/policies/admin/foo_policy.rb' }
+  let(:custom_method_message) { 'Do not redefine `custom?` in admin policies.' }
+  let(:edit_method_message) { 'Do not redefine `edit?` in admin policies.' }
+  let(:new_method_message) { 'Do not redefine `new?` in admin policies.' }
+  let(:resolve_message) { 'Define custom `resolve` only in `AllowedResolveFiles`.' }
+  let(:superclass_message) { 'Admin policies must inherit from `Admin::ApplicationPolicy`.' }
 
   context 'when an admin policy omits the expected superclass' do
     let(:source) do
@@ -18,13 +23,7 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(
-          RuboCop::Cop::Munra::AdminPolicy::MSG_SUPER,
-          superclass: 'Admin::ApplicationPolicy'
-        ),
-        subject.first.message
-      )
+      assert_equal(superclass_message, subject.first.message)
     end
   end
 
@@ -40,13 +39,7 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'registers a superclass offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(
-          RuboCop::Cop::Munra::AdminPolicy::MSG_SUPER,
-          superclass: 'Admin::ApplicationPolicy'
-        ),
-        subject.first.message
-      )
+      assert_equal(superclass_message, subject.first.message)
     end
   end
 
@@ -60,13 +53,7 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'registers a superclass offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(
-          RuboCop::Cop::Munra::AdminPolicy::MSG_SUPER,
-          superclass: 'Admin::ApplicationPolicy'
-        ),
-        subject.first.message
-      )
+      assert_equal(superclass_message, subject.first.message)
     end
   end
 
@@ -132,10 +119,7 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(RuboCop::Cop::Munra::AdminPolicy::MSG_FORBIDDEN_METHOD, method: :new?),
-        subject.first.message
-      )
+      assert_equal(new_method_message, subject.first.message)
     end
   end
 
@@ -206,10 +190,7 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(RuboCop::Cop::Munra::AdminPolicy::MSG_FORBIDDEN_METHOD, method: :new?),
-        subject.first.message
-      )
+      assert_equal(new_method_message, subject.first.message)
     end
   end
 
@@ -231,10 +212,7 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'only flags the configured forbidden methods' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(RuboCop::Cop::Munra::AdminPolicy::MSG_FORBIDDEN_METHOD, method: :custom?),
-        subject.first.message
-      )
+      assert_equal(custom_method_message, subject.first.message)
     end
   end
 
@@ -263,10 +241,7 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'only flags methods listed in config/default.yml' do
       assert_equal(1, subject.size)
-      assert_equal(
-        format(RuboCop::Cop::Munra::AdminPolicy::MSG_FORBIDDEN_METHOD, method: :edit?),
-        subject.first.message
-      )
+      assert_equal(edit_method_message, subject.first.message)
     end
   end
 
@@ -283,12 +258,13 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::AdminPolicy::MSG_RESOLVE, subject.first.message)
+      assert_equal(resolve_message, subject.first.message)
     end
   end
 
   context 'when resolve is defined in an AllowedResolveFiles path entry' do
     let(:cop_config) { { 'AllowedResolveFiles' => ['app/policies/admin/foo_policy.rb'] } }
+
     let(:source) do
       <<~RUBY
         class Admin::FooPolicy < Admin::ApplicationPolicy
@@ -306,6 +282,7 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
   context 'when AllowedResolveFiles lists only a basename' do
     let(:cop_config) { { 'AllowedResolveFiles' => ['foo_policy.rb'] } }
+
     let(:source) do
       <<~RUBY
         class Admin::FooPolicy < Admin::ApplicationPolicy
@@ -318,13 +295,14 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'still registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::AdminPolicy::MSG_RESOLVE, subject.first.message)
+      assert_equal(resolve_message, subject.first.message)
     end
   end
 
   context 'when AllowedResolveFiles lists a different directory with the same basename' do
     let(:filename) { 'app/policies/admin/foo_policy.rb' }
     let(:cop_config) { { 'AllowedResolveFiles' => ['app/policies/other/foo_policy.rb'] } }
+
     let(:source) do
       <<~RUBY
         class Admin::FooPolicy < Admin::ApplicationPolicy
@@ -337,7 +315,7 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::AdminPolicy::MSG_RESOLVE, subject.first.message)
+      assert_equal(resolve_message, subject.first.message)
     end
   end
 

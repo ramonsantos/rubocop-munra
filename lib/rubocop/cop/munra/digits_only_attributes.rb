@@ -40,7 +40,7 @@ class RuboCop::Cop::Munra::DigitsOnlyAttributes < RuboCop::Cop::Base
   private
 
   def digit_attributes
-    cop_config.fetch('Attributes', %w[cpf phone address_zip_code]).map(&:to_sym)
+    cop_config.fetch('Attributes', ['cpf', 'phone', 'address_zip_code']).map(&:to_sym)
   end
 
   def normalizer_method
@@ -64,7 +64,7 @@ class RuboCop::Cop::Munra::DigitsOnlyAttributes < RuboCop::Cop::Base
 
   def model_validates_attribute?(node, attr)
     node.each_descendant(:send).any? do |send|
-      next false unless %i[validates validates_with].include?(send.method_name)
+      next false unless [:validates, :validates_with].include?(send.method_name)
 
       send.arguments.first&.sym_type? && send.arguments.first.value == attr
     end

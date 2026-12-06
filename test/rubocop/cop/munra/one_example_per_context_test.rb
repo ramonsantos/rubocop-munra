@@ -5,6 +5,7 @@ require 'test_helper'
 describe RuboCop::Cop::Munra::OneExamplePerContext do
   let(:cop_class) { RuboCop::Cop::Munra::OneExamplePerContext }
   let(:filename) { 'spec/models/foo_spec.rb' }
+  let(:offense_message) { 'Only one `it` / `specify` is allowed per `describe` / `context`.' }
   let(:offenses) { inspect_cop(cop_class, source, filename) }
 
   context 'when a context has more than one it' do
@@ -24,7 +25,7 @@ describe RuboCop::Cop::Munra::OneExamplePerContext do
 
     it 'registers an offense on the second example' do
       assert_equal(1, offenses.size)
-      assert_equal(cop_class::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 
@@ -45,7 +46,7 @@ describe RuboCop::Cop::Munra::OneExamplePerContext do
 
     it 'registers an offense on the second example' do
       assert_equal(1, offenses.size)
-      assert_equal(cop_class::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 

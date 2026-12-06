@@ -4,6 +4,8 @@ require 'test_helper'
 
 describe RuboCop::Cop::Munra::NoCurrentDateInSystemSpec do
   let(:filename) { 'spec/system/foo_spec.rb' }
+  let(:offense_message) { 'Use fixed dates in system specs instead of `Date.current` / `Date.today`.' }
+
   let(:offenses) do
     inspect_cop(RuboCop::Cop::Munra::NoCurrentDateInSystemSpec, source, filename)
   end
@@ -13,7 +15,7 @@ describe RuboCop::Cop::Munra::NoCurrentDateInSystemSpec do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::NoCurrentDateInSystemSpec::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 
@@ -22,7 +24,7 @@ describe RuboCop::Cop::Munra::NoCurrentDateInSystemSpec do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::NoCurrentDateInSystemSpec::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 

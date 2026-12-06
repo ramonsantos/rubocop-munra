@@ -15,9 +15,9 @@
 #   validates_with CustomValidator
 class RuboCop::Cop::Munra::BuiltinValidationOptions < RuboCop::Cop::Base
   # Placeholder text for readers; not passed through Kernel#format.
-  MSG = 'Use `validates_with` for custom validations instead of `validates :attr, %{key}: true`.' # rubocop:disable Style/FormatStringToken
+  MSG = 'Use `validates_with` for custom validations instead of `validates :attr, %{key}: true`.'
 
-  RESTRICT_ON_SEND = %i[validates].freeze
+  RESTRICT_ON_SEND = [:validates].freeze
 
   def on_send(node)
     validation_keys(node).each do |key_pair|
@@ -32,10 +32,28 @@ class RuboCop::Cop::Munra::BuiltinValidationOptions < RuboCop::Cop::Base
   def allowed_keys
     Array(
       cop_config.fetch(
-        'AllowedKeys', %w[
-          presence format uniqueness length numericality inclusion exclusion
-          comparison acceptance confirmation absence
-          allow_nil allow_blank if unless on strict message scope with conditions
+        'AllowedKeys', [
+          'presence',
+          'format',
+          'uniqueness',
+          'length',
+          'numericality',
+          'inclusion',
+          'exclusion',
+          'comparison',
+          'acceptance',
+          'confirmation',
+          'absence',
+          'allow_nil',
+          'allow_blank',
+          'if',
+          'unless',
+          'on',
+          'strict',
+          'message',
+          'scope',
+          'with',
+          'conditions'
         ]
       )
     ).map(&:to_sym)

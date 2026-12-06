@@ -3,6 +3,7 @@
 require 'test_helper'
 
 describe RuboCop::Cop::Munra::NoSpecMethod do
+  let(:offense_message) { 'Do not define methods in spec files; use `let` and helpers.' }
   let(:offenses) { inspect_cop(RuboCop::Cop::Munra::NoSpecMethod, source, filename) }
   let(:filename) { 'spec/models/foo_spec.rb' }
 
@@ -18,7 +19,7 @@ describe RuboCop::Cop::Munra::NoSpecMethod do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::NoSpecMethod::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 
@@ -34,7 +35,7 @@ describe RuboCop::Cop::Munra::NoSpecMethod do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::NoSpecMethod::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 

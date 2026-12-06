@@ -6,6 +6,7 @@ describe RuboCop::Cop::Munra::BrazilianStateInclusion do
   subject { inspect_cop(RuboCop::Cop::Munra::BrazilianStateInclusion, source, filename, cop_config) }
 
   let(:cop_config) { {} }
+  let(:expected_message) { '`address_state` must validate inclusion in `BrazilianState::CODES`.' }
   let(:filename) { 'app/models/foo.rb' }
 
   context 'when address_state lacks inclusion in BrazilianState::CODES' do
@@ -19,10 +20,7 @@ describe RuboCop::Cop::Munra::BrazilianStateInclusion do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        '`address_state` must validate inclusion in `BrazilianState::CODES`.',
-        subject.first.message
-      )
+      assert_equal(expected_message, subject.first.message)
     end
   end
 
@@ -111,12 +109,15 @@ describe RuboCop::Cop::Munra::BrazilianStateInclusion do
   end
 
   context 'when Attribute and InclusionConstant are overridden' do
+    let(:expected_message) { '`state` must validate inclusion in `State::ALL`.' }
+
     let(:cop_config) do
       {
         'Attribute' => 'state',
         'InclusionConstant' => 'State::ALL'
       }
     end
+
     let(:source) do
       <<~RUBY
         class Foo < ApplicationRecord
@@ -127,10 +128,7 @@ describe RuboCop::Cop::Munra::BrazilianStateInclusion do
 
     it 'registers an offense for the configured attribute' do
       assert_equal(1, subject.size)
-      assert_equal(
-        '`state` must validate inclusion in `State::ALL`.',
-        subject.first.message
-      )
+      assert_equal(expected_message, subject.first.message)
     end
   end
 
@@ -141,6 +139,7 @@ describe RuboCop::Cop::Munra::BrazilianStateInclusion do
         'InclusionConstant' => 'State::ALL'
       }
     end
+
     let(:source) do
       <<~RUBY
         class Foo < ApplicationRecord

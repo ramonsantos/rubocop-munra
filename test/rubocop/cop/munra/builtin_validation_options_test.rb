@@ -5,6 +5,7 @@ require 'test_helper'
 describe RuboCop::Cop::Munra::BuiltinValidationOptions do
   subject { inspect_cop(RuboCop::Cop::Munra::BuiltinValidationOptions, source, filename) }
 
+  let(:expected_message) { 'Use `validates_with` for custom validations instead of `validates :attr, %{key}: true`.' }
   let(:filename) { 'app/models/foo.rb' }
 
   context 'when validates uses a custom shorthand option' do
@@ -18,7 +19,7 @@ describe RuboCop::Cop::Munra::BuiltinValidationOptions do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::BuiltinValidationOptions::MSG, subject.first.message)
+      assert_equal(expected_message, subject.first.message)
     end
   end
 
@@ -56,7 +57,7 @@ describe RuboCop::Cop::Munra::BuiltinValidationOptions do
         RuboCop::Cop::Munra::BuiltinValidationOptions,
         source,
         filename,
-        'AllowedKeys' => %w[presence custom]
+        'AllowedKeys' => ['presence', 'custom']
       )
     end
 

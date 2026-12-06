@@ -16,7 +16,7 @@
 class RuboCop::Cop::Munra::NoCurrentDateInSystemSpec < RuboCop::Cop::Base
   MSG = 'Use fixed dates in system specs instead of `Date.current` / `Date.today`.'
 
-  RESTRICT_ON_SEND = %i[current today].freeze
+  RESTRICT_ON_SEND = [:current, :today].freeze
 
   def on_send(node)
     return unless system_spec_file?

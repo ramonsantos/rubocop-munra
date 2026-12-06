@@ -7,6 +7,16 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
 
   let(:cop_config) { {} }
   let(:filename) { 'app/models/foo.rb' }
+  let(:missing_cpf_message) { 'Include `normalizes_digits_only :cpf` when validating `:cpf`.' }
+  let(:missing_phone_message) { 'Include `normalizes_digits_only :phone` when validating `:phone`.' }
+  let(:missing_tax_id_message) { 'Include `normalize_digits :tax_id` when validating `:tax_id`.' }
+  let(:missing_zip_message) { 'Include `normalizes_digits_only :address_zip_code` when validating `:address_zip_code`.' }
+  let(:normalize_cpf_message) { 'Use `normalizes_digits_only` for `:normalize_cpf` instead of manual callbacks.' }
+  let(:normalize_tax_id_message) { 'Use `normalizes_digits_only` for `:normalize_tax_id` instead of manual callbacks.' }
+
+  let(:normalize_zip_message) do
+    'Use `normalizes_digits_only` for `:normalize_address_zip_code` instead of manual callbacks.'
+  end
 
   context 'when a model validates a digit attribute without the normalizer' do
     let(:source) do
@@ -19,10 +29,7 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Include `normalizes_digits_only :cpf` when validating `:cpf`.',
-        subject.first.message
-      )
+      assert_equal(missing_cpf_message, subject.first.message)
     end
   end
 
@@ -54,10 +61,7 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
 
     it 'registers an offense for the callback' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Use `normalizes_digits_only` for `:normalize_cpf` instead of manual callbacks.',
-        subject.first.message
-      )
+      assert_equal(normalize_cpf_message, subject.first.message)
     end
   end
 
@@ -101,10 +105,7 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
 
     it 'registers a missing normalizer offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Include `normalizes_digits_only :cpf` when validating `:cpf`.',
-        subject.first.message
-      )
+      assert_equal(missing_cpf_message, subject.first.message)
     end
   end
 
@@ -158,10 +159,11 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
   context 'when Attributes and NormalizerMethod are overridden' do
     let(:cop_config) do
       {
-        'Attributes' => %w[tax_id],
+        'Attributes' => ['tax_id'],
         'NormalizerMethod' => 'normalize_digits'
       }
     end
+
     let(:source) do
       <<~RUBY
         class Foo < ApplicationRecord
@@ -172,10 +174,7 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
 
     it 'registers an offense with the configured normalizer' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Include `normalize_digits :tax_id` when validating `:tax_id`.',
-        subject.first.message
-      )
+      assert_equal(missing_tax_id_message, subject.first.message)
     end
   end
 
@@ -190,10 +189,7 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Include `normalizes_digits_only :phone` when validating `:phone`.',
-        subject.first.message
-      )
+      assert_equal(missing_phone_message, subject.first.message)
     end
   end
 
@@ -208,10 +204,7 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Include `normalizes_digits_only :address_zip_code` when validating `:address_zip_code`.',
-        subject.first.message
-      )
+      assert_equal(missing_zip_message, subject.first.message)
     end
   end
 
@@ -228,15 +221,13 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
 
     it 'registers an offense for the configured attribute callback' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Use `normalizes_digits_only` for `:normalize_address_zip_code` instead of manual callbacks.',
-        subject.first.message
-      )
+      assert_equal(normalize_zip_message, subject.first.message)
     end
   end
 
   context 'when Attributes override drives the manual callback pattern' do
-    let(:cop_config) { { 'Attributes' => %w[tax_id] } }
+    let(:cop_config) { { 'Attributes' => ['tax_id'] } }
+
     let(:source) do
       <<~RUBY
         class Foo < ApplicationRecord
@@ -250,10 +241,7 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
 
     it 'only flags normalize callbacks for configured attributes' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Use `normalizes_digits_only` for `:normalize_tax_id` instead of manual callbacks.',
-        subject.first.message
-      )
+      assert_equal(normalize_tax_id_message, subject.first.message)
     end
   end
 

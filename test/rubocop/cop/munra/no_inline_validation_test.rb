@@ -3,7 +3,9 @@
 require 'test_helper'
 
 describe RuboCop::Cop::Munra::NoInlineValidation do
+  let(:expected_message) { 'Use a validator class with `validates_with` instead of `validate`.' }
   let(:filename) { 'app/models/foo.rb' }
+
   let(:offenses) do
     inspect_cop(RuboCop::Cop::Munra::NoInlineValidation, source, filename)
   end
@@ -19,7 +21,7 @@ describe RuboCop::Cop::Munra::NoInlineValidation do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::NoInlineValidation::MSG, offenses.first.message)
+      assert_equal(expected_message, offenses.first.message)
     end
   end
 

@@ -7,8 +7,8 @@
 # `numblock` nodes are considered. `break` and `throw` are out of scope.
 module RuboCop::Cop::Munra::TransactionBlockMixin
   # Fallback method names when the including cop has no YAML override.
-  TRANSACTION_METHODS = %i[transaction with_lock].freeze
-  BLOCK_TYPES = %i[block numblock].freeze
+  TRANSACTION_METHODS = [:transaction, :with_lock].freeze
+  BLOCK_TYPES = [:block, :numblock].freeze
 
   private
 
@@ -51,7 +51,7 @@ module RuboCop::Cop::Munra::TransactionBlockMixin
   # @param node [RuboCop::AST::Node] a `return` or `next` node
   # @return [Boolean] true when that node sits in the transaction body, not inside a nested block
   def exit_in_direct_transaction_body?(node)
-    return false unless %i[return next].include?(node.type)
+    return false unless [:return, :next].include?(node.type)
 
     transaction_block = direct_transaction_block_for(node)
     return false unless transaction_block

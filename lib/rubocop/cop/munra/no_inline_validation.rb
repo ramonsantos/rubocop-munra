@@ -11,7 +11,7 @@
 class RuboCop::Cop::Munra::NoInlineValidation < RuboCop::Cop::Base
   MSG = 'Use a validator class with `validates_with` instead of `validate`.'
 
-  RESTRICT_ON_SEND = %i[validate].freeze
+  RESTRICT_ON_SEND = [:validate].freeze
 
   def on_send(node)
     return unless node.receiver.nil?

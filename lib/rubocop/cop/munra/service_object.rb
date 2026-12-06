@@ -122,6 +122,7 @@ class RuboCop::Cop::Munra::ServiceObject < RuboCop::Cop::Base
       visibility = update_visibility(child, visibility)
       return true if child == call_def && visibility == :private
     end
+
     false
   end
 
@@ -131,8 +132,7 @@ class RuboCop::Cop::Munra::ServiceObject < RuboCop::Cop::Base
   end
 
   def private_call_symbol?(child)
-    child.send_type? && child.method_name == :private &&
-      child.arguments.any? { |arg| arg.sym_type? && arg.value == :call }
+    child.send_type? && child.method_name == :private && child.arguments.any? { |arg| arg.sym_type? && arg.value == :call }
   end
 
   def update_visibility(child, visibility)

@@ -19,10 +19,20 @@ class RuboCop::Cop::Munra::ValidationsBeforeCallbacks < RuboCop::Cop::Base
 
   MSG = 'Declare `validates` / `validates_with` before ActiveRecord callbacks.'
 
-  CALLBACK_MACROS = %i[
-    before_validation after_validation before_save after_save
-    before_create after_create before_update after_update
-    before_destroy after_destroy after_commit after_find after_initialize
+  CALLBACK_MACROS = [
+    :before_validation,
+    :after_validation,
+    :before_save,
+    :after_save,
+    :before_create,
+    :after_create,
+    :before_update,
+    :after_update,
+    :before_destroy,
+    :after_destroy,
+    :after_commit,
+    :after_find,
+    :after_initialize
   ].freeze
 
   def on_class(node)
@@ -41,7 +51,7 @@ class RuboCop::Cop::Munra::ValidationsBeforeCallbacks < RuboCop::Cop::Base
   def validation_declaration?(node)
     return false unless node.send_type?
 
-    %i[validates validates_with].include?(node.method_name)
+    [:validates, :validates_with].include?(node.method_name)
   end
 
   def callback_declaration?(node)

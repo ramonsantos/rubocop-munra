@@ -3,6 +3,9 @@
 require 'test_helper'
 
 describe RuboCop::Cop::Munra::NoTransactionExit do
+  let(:next_message) { 'Do not use `next` in a transaction block; use `raise ActiveRecord::Rollback` to abort.' }
+  let(:return_message) { 'Do not use `return` in a transaction block; use `raise ActiveRecord::Rollback` to abort.' }
+
   let(:offenses) do
     inspect_cop(RuboCop::Cop::Munra::NoTransactionExit, source, 'app/models/foo.rb')
   end
@@ -18,10 +21,7 @@ describe RuboCop::Cop::Munra::NoTransactionExit do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(
-        format(RuboCop::Cop::Munra::NoTransactionExit::MSG, keyword: :return),
-        offenses.first.message
-      )
+      assert_equal(return_message, offenses.first.message)
     end
   end
 
@@ -36,10 +36,7 @@ describe RuboCop::Cop::Munra::NoTransactionExit do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(
-        format(RuboCop::Cop::Munra::NoTransactionExit::MSG, keyword: :next),
-        offenses.first.message
-      )
+      assert_equal(next_message, offenses.first.message)
     end
   end
 

@@ -7,7 +7,7 @@ describe RuboCop::Cop::Munra::NoSharedExamples do
     inspect_cop(RuboCop::Cop::Munra::NoSharedExamples, source, 'spec/models/foo_spec.rb')
   end
 
-  let(:offense_message) { RuboCop::Cop::Munra::NoSharedExamples::MSG }
+  let(:offense_message) { 'Do not use shared examples or shared contexts in specs.' }
 
   context 'when shared_examples is called without a receiver' do
     let(:source) do
@@ -120,7 +120,7 @@ describe RuboCop::Cop::Munra::NoSharedExamples do
         RuboCop::Cop::Munra::NoSharedExamples,
         source,
         'spec/models/foo_spec.rb',
-        'ForbiddenMethods' => %w[shared_examples]
+        'ForbiddenMethods' => ['shared_examples']
       )
     end
 

@@ -5,8 +5,11 @@ require 'test_helper'
 describe RuboCop::Cop::Munra::NamedSubjectLayout do
   let(:cop_class) { RuboCop::Cop::Munra::NamedSubjectLayout }
   let(:filename) { 'spec/services/foo_service_spec.rb' }
-  let(:offenses) { inspect_cop(cop_class, source, filename) }
+  let(:first_message) { '`subject` must be the first declaration in the example group.' }
   let(:messages) { offenses.map(&:message) }
+  let(:named_message) { 'Use a named `subject(:name)` instead of an anonymous `subject`.' }
+  let(:offenses) { inspect_cop(cop_class, source, filename) }
+  let(:repeat_result_message) { 'Use the named subject `result` in the expectation instead of repeating its body.' }
 
   context 'when subject is not the first declaration' do
     let(:source) do
@@ -26,7 +29,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(cop_class::MSG_FIRST, offenses.first.message)
+      assert_equal(first_message, offenses.first.message)
     end
   end
 
@@ -45,7 +48,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(cop_class::MSG_NAMED, offenses.first.message)
+      assert_equal(named_message, offenses.first.message)
     end
   end
 
@@ -64,7 +67,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(format(cop_class::MSG_REPEAT, name: 'result'), offenses.first.message)
+      assert_equal(repeat_result_message, offenses.first.message)
     end
   end
 
@@ -117,7 +120,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'registers both offenses' do
-      assert_equal([cop_class::MSG_NAMED, cop_class::MSG_FIRST], messages)
+      assert_equal([named_message, first_message], messages)
     end
   end
 
@@ -132,7 +135,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'registers an offense for the anonymous subject' do
-      assert_equal([cop_class::MSG_NAMED], messages)
+      assert_equal([named_message], messages)
     end
   end
 
@@ -146,7 +149,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'registers an offense' do
-      assert_equal([cop_class::MSG_NAMED], messages)
+      assert_equal([named_message], messages)
     end
   end
 
@@ -160,7 +163,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'registers an offense' do
-      assert_equal([cop_class::MSG_NAMED], messages)
+      assert_equal([named_message], messages)
     end
   end
 
@@ -174,7 +177,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'registers an offense' do
-      assert_equal([cop_class::MSG_NAMED], messages)
+      assert_equal([named_message], messages)
     end
   end
 
@@ -209,7 +212,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'registers an offense' do
-      assert_equal([cop_class::MSG_FIRST], messages)
+      assert_equal([first_message], messages)
     end
   end
 
@@ -241,7 +244,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'does not treat the anonymous subject as a name to reuse' do
-      assert_equal([cop_class::MSG_NAMED], messages)
+      assert_equal([named_message], messages)
     end
   end
 
@@ -277,7 +280,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'registers an offense' do
-      assert_equal([format(cop_class::MSG_REPEAT, name: 'result')], messages)
+      assert_equal([repeat_result_message], messages)
     end
   end
 
@@ -295,7 +298,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'registers an offense' do
-      assert_equal([format(cop_class::MSG_REPEAT, name: 'result')], messages)
+      assert_equal([repeat_result_message], messages)
     end
   end
 
@@ -372,6 +375,16 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
   end
 
   context 'when an HTTP request is repeated in expect' do
+    let(:expected_messages) do
+      [
+        'Use the named subject `gotten` in the expectation instead of repeating its body.',
+        'Use the named subject `posted` in the expectation instead of repeating its body.',
+        'Use the named subject `put_request` in the expectation instead of repeating its body.',
+        'Use the named subject `patched` in the expectation instead of repeating its body.',
+        'Use the named subject `deleted` in the expectation instead of repeating its body.'
+      ]
+    end
+
     let(:source) do
       <<~RUBY
         RSpec.describe FooService do
@@ -393,10 +406,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'registers an offense for each request' do
-      assert_equal(
-        %w[gotten posted put_request patched deleted].map { |name| format(cop_class::MSG_REPEAT, name: name) },
-        messages
-      )
+      assert_equal(expected_messages, messages)
     end
   end
 
@@ -414,7 +424,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'registers an offense' do
-      assert_equal([format(cop_class::MSG_REPEAT, name: 'result')], messages)
+      assert_equal([repeat_result_message], messages)
     end
   end
 
@@ -436,10 +446,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'names the outer subject and reuses the inner one' do
-      assert_equal(
-        [cop_class::MSG_NAMED, format(cop_class::MSG_REPEAT, name: 'result')],
-        messages
-      )
+      assert_equal([named_message, repeat_result_message], messages)
     end
   end
 
@@ -459,7 +466,7 @@ describe RuboCop::Cop::Munra::NamedSubjectLayout do
     end
 
     it 'still flags the repeated subject' do
-      assert_equal([format(cop_class::MSG_REPEAT, name: 'result')], messages)
+      assert_equal([repeat_result_message], messages)
     end
   end
 

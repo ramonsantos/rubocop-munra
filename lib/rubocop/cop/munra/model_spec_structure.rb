@@ -61,7 +61,7 @@ class RuboCop::Cop::Munra::ModelSpecStructure < RuboCop::Cop::Base
   private
 
   def ordered_sections
-    cop_config.fetch('OrderedSections', %w[associations validations scopes])
+    cop_config.fetch('OrderedSections', ['associations', 'validations', 'scopes'])
   end
 
   def ordered_section_context_labels
@@ -83,13 +83,13 @@ class RuboCop::Cop::Munra::ModelSpecStructure < RuboCop::Cop::Base
     send = node.send_node
     return false unless send
 
-    %i[describe context].include?(send.method_name)
+    [:describe, :context].include?(send.method_name)
   end
 
   def section_label(node)
     send = node.send_node
     return unless send
-    return unless %i[describe context].include?(send.method_name)
+    return unless [:describe, :context].include?(send.method_name)
 
     name = send.arguments.first&.value&.to_s
     return name if ordered_sections.include?(name)
@@ -128,7 +128,7 @@ class RuboCop::Cop::Munra::ModelSpecStructure < RuboCop::Cop::Base
     sections.each do |section|
       send = section.send_node
       name = send.arguments.first&.value&.to_s
-      next unless send.method_name == :describe && %w[scope scopes].include?(name)
+      next unless send.method_name == :describe && ['scope', 'scopes'].include?(name)
 
       add_offense(section, message: MSG_SCOPES_CONTEXT)
     end

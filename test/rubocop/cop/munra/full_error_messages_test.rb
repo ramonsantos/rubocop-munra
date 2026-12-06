@@ -6,6 +6,7 @@ describe RuboCop::Cop::Munra::FullErrorMessages do
   subject { inspect_cop(RuboCop::Cop::Munra::FullErrorMessages, source, filename) }
 
   let(:filename) { 'spec/models/foo_spec.rb' }
+  let(:offense_message) { 'Assert the full error message set with `eq`, not `include`.' }
 
   context 'when errors are asserted with include' do
     let(:source) do
@@ -16,7 +17,7 @@ describe RuboCop::Cop::Munra::FullErrorMessages do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::FullErrorMessages::MSG, subject.first.message)
+      assert_equal(offense_message, subject.first.message)
     end
   end
 
@@ -77,7 +78,7 @@ describe RuboCop::Cop::Munra::FullErrorMessages do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::FullErrorMessages::MSG, subject.first.message)
+      assert_equal(offense_message, subject.first.message)
     end
   end
 
@@ -90,7 +91,7 @@ describe RuboCop::Cop::Munra::FullErrorMessages do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::FullErrorMessages::MSG, subject.first.message)
+      assert_equal(offense_message, subject.first.message)
     end
   end
 
@@ -103,7 +104,7 @@ describe RuboCop::Cop::Munra::FullErrorMessages do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(RuboCop::Cop::Munra::FullErrorMessages::MSG, subject.first.message)
+      assert_equal(offense_message, subject.first.message)
     end
   end
 

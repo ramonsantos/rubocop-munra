@@ -2,11 +2,12 @@
 
 require 'test_helper'
 
-# rubocop:disable-next Style/FormatStringToken -- asserts and fixtures use I18n `%{name}` tokens
 describe RuboCop::Cop::Munra::FlashSuccessLocaleName do
   subject { inspect_cop(cop_class, source, filename, cop_config) }
 
   let(:cop_class) { RuboCop::Cop::Munra::FlashSuccessLocaleName }
+  let(:name_interpolation_message) { 'Controller flash success messages must include `%{name}`.' }
+  let(:title_interpolation_message) { 'Controller flash success messages must include `%{title}`.' }
   let(:filename) { 'config/locales/pt-BR.yml' }
   let(:cop_config) { {} }
 
@@ -23,10 +24,7 @@ describe RuboCop::Cop::Munra::FlashSuccessLocaleName do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Controller flash success messages must include `%{name}`.',
-        subject.first.message
-      )
+      assert_equal(name_interpolation_message, subject.first.message)
     end
   end
 
@@ -118,6 +116,7 @@ describe RuboCop::Cop::Munra::FlashSuccessLocaleName do
 
   context 'when RequiredInterpolation is overridden' do
     let(:cop_config) { { 'RequiredInterpolation' => '%{title}' } }
+
     let(:source) do
       <<~YAML
         pt-BR:
@@ -130,10 +129,7 @@ describe RuboCop::Cop::Munra::FlashSuccessLocaleName do
 
     it 'registers an offense for the configured interpolation' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Controller flash success messages must include `%{title}`.',
-        subject.first.message
-      )
+      assert_equal(title_interpolation_message, subject.first.message)
     end
   end
 
@@ -144,6 +140,7 @@ describe RuboCop::Cop::Munra::FlashSuccessLocaleName do
         'SectionKey' => 'flash'
       }
     end
+
     let(:source) do
       <<~YAML
         pt-BR:
@@ -158,10 +155,7 @@ describe RuboCop::Cop::Munra::FlashSuccessLocaleName do
 
     it 'registers an offense only under the configured keys' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Controller flash success messages must include `%{name}`.',
-        subject.first.message
-      )
+      assert_equal(name_interpolation_message, subject.first.message)
     end
   end
 

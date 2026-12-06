@@ -5,6 +5,19 @@ AllCops:
   Exclude:
     - bin/console
 
+Layout/HashAlignment:
+  Enabled: true
+  AllowMultipleStyles: true
+  EnforcedHashRocketStyle:
+    - key
+    - table
+  EnforcedColonStyle:
+    - key
+    - table
+
+Layout/DotPosition:
+  Enabled: false
+
 Layout/LineLength:
   Enabled: false
 
@@ -13,11 +26,29 @@ Naming/FileName:
     # Gem entrypoint matches the gem name, not snake_case.
     - lib/rubocop-munra.rb
 
+Metrics/AbcSize:
+  Enabled: false
+
 Metrics/BlockLength:
-  AllowedMethods:
-    - describe
-    - context
-    - it
+  Enabled: false
+
+Metrics/CyclomaticComplexity:
+  Enabled: false
+
+Metrics/MethodLength:
+  Enabled: false
+
+Metrics/ModuleLength:
+  Enabled: false
+
+Metrics/PerceivedComplexity:
+  Enabled: false
+
+Naming/RescuedExceptionsVariableName:
+  PreferredName: error
+
+Style/ArgumentsForwarding:
+  Enabled: false
 
 Style/ClassAndModuleChildren:
   EnforcedStyle: compact
@@ -26,6 +57,9 @@ Style/ClassAndModuleChildren:
     - lib/rubocop/munra/version.rb
     # Opens RuboCop::Cop::Munra so the rest of the department can stay compact.
     - lib/rubocop/cop/munra.rb
+
+Style/FormatStringToken:
+  Enabled: false
 
 Style/MethodCallWithArgsParentheses:
   Enabled: true
@@ -49,3 +83,9 @@ Style/StringLiterals:
 
 Style/StringLiteralsInInterpolation:
   EnforcedStyle: single_quotes
+
+Style/SymbolArray:
+  EnforcedStyle: brackets
+
+Style/WordArray:
+  EnforcedStyle: brackets

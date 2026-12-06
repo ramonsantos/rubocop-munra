@@ -35,7 +35,7 @@ class RuboCop::Cop::Munra::PolicyBlankDeny < RuboCop::Cop::Base
   private
 
   def blank_attributes
-    cop_config.fetch('BlankAttributes', %w[account_id employee_id]).map(&:to_sym)
+    cop_config.fetch('BlankAttributes', ['account_id', 'employee_id']).map(&:to_sym)
   end
 
   def offense_message
@@ -106,7 +106,7 @@ class RuboCop::Cop::Munra::PolicyBlankDeny < RuboCop::Cop::Base
 
   def id_blank_predicate?(node)
     return false unless node&.send_type?
-    return false unless %i[blank? nil?].include?(node.method_name)
+    return false unless [:blank?, :nil?].include?(node.method_name)
 
     blank_attribute_receiver?(node.receiver)
   end

@@ -6,8 +6,12 @@ describe RuboCop::Cop::Munra::LetLayout do
   subject { RuboCop::Cop::Munra::LetLayout }
 
   let(:filename) { 'spec/models/foo_spec.rb' }
-  let(:offenses) { inspect_cop(subject, source, filename) }
   let(:messages) { offenses.map(&:message) }
+  let(:multiline_leading_message) { 'Add a blank line before multi-line `let` declarations.' }
+  let(:multiline_trailing_message) { 'Add a blank line after multi-line `let` declarations.' }
+  let(:offenses) { inspect_cop(subject, source, filename) }
+  let(:single_before_multiline_message) { 'Single-line `let` declarations must come before multi-line `let` blocks.' }
+  let(:single_gap_message) { 'Do not add blank lines between single-line `let` declarations.' }
 
   context 'when a multi-line let follows a single-line let without padding' do
     let(:source) do
@@ -23,7 +27,7 @@ describe RuboCop::Cop::Munra::LetLayout do
 
     it 'registers one padding offense' do
       assert_equal(1, offenses.size)
-      assert_equal(subject::MSG_MULTILINE_LEADING, offenses.first.message)
+      assert_equal(multiline_leading_message, offenses.first.message)
     end
   end
 
@@ -39,7 +43,7 @@ describe RuboCop::Cop::Munra::LetLayout do
     end
 
     it 'registers a gap offense' do
-      assert_equal(['Do not add blank lines between single-line `let` declarations.'], messages)
+      assert_equal([single_gap_message], messages)
     end
   end
 
@@ -72,10 +76,7 @@ describe RuboCop::Cop::Munra::LetLayout do
     end
 
     it 'registers an ordering offense' do
-      assert_equal(
-        ['Single-line `let` declarations must come before multi-line `let` blocks.'],
-        messages
-      )
+      assert_equal([single_before_multiline_message], messages)
     end
   end
 
@@ -116,10 +117,7 @@ describe RuboCop::Cop::Munra::LetLayout do
     end
 
     it 'registers padding and ordering offenses' do
-      assert_equal(
-        [subject::MSG_MULTILINE_TRAILING, subject::MSG_SINGLE_BEFORE_MULTILINE],
-        messages
-      )
+      assert_equal([multiline_trailing_message, single_before_multiline_message], messages)
     end
   end
 
@@ -148,8 +146,6 @@ describe RuboCop::Cop::Munra::LetLayout do
   end
 
   context 'when a multi-line let starts on the first line and ends the file' do
-    # No trailing newline: ProcessedSource otherwise appends a blank line, and
-    # that line counts as the padding after the block.
     let(:source) { "describe('x') { let(:a) { 1 }; let(:b) do\n  2\nend }" }
 
     it 'does not require padding outside the file' do
@@ -169,7 +165,7 @@ describe RuboCop::Cop::Munra::LetLayout do
     end
 
     it 'registers a gap offense' do
-      assert_equal(['Do not add blank lines between single-line `let` declarations.'], messages)
+      assert_equal([single_gap_message], messages)
     end
   end
 
@@ -210,6 +206,8 @@ describe RuboCop::Cop::Munra::LetLayout do
   end
 
   context 'when a let block has no begin or end location' do
+    let(:cop) { subject.new(RuboCop::Config.new({}, '/'), nil) }
+
     let(:delimiter_free_let) do
       parsed = parse_source('let(:name) { 1 }')
       buffer = Parser::Source::Buffer.new('(let)', source: 'let(:name) { 1 }')
@@ -228,7 +226,6 @@ describe RuboCop::Cop::Munra::LetLayout do
       )
     end
 
-    let(:cop) { subject.new(RuboCop::Config.new({}, '/'), nil) }
     let(:processed_source) do
       RuboCop::ProcessedSource.new("describe('model') { }", RUBY_VERSION.to_f)
     end
@@ -257,14 +254,7 @@ describe RuboCop::Cop::Munra::LetLayout do
     end
 
     it 'registers each offense' do
-      assert_equal(
-        [
-          subject::MSG_SINGLE_GAP,
-          subject::MSG_MULTILINE_LEADING,
-          subject::MSG_SINGLE_BEFORE_MULTILINE
-        ],
-        messages
-      )
+      assert_equal([single_gap_message, multiline_leading_message, single_before_multiline_message], messages)
     end
   end
 end

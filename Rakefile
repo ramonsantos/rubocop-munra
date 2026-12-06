@@ -20,7 +20,7 @@ task :generate_cops_documentation do
 
   munra_cop_files = Dir[File.expand_path('lib/rubocop/cop/munra/*.rb', __dir__)]
   generator = CopsDocumentationGenerator.new(
-    departments: %w[Munra],
+    departments: ['Munra'],
     plugin_name: 'rubocop-munra'
   )
 
@@ -39,4 +39,4 @@ task :generate_cops_documentation do
   generator.call
 end
 
-task default: %i[test rubocop]
+task default: [:test, :rubocop]

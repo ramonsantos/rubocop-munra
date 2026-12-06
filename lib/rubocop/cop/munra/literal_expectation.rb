@@ -27,7 +27,7 @@ class RuboCop::Cop::Munra::LiteralExpectation < RuboCop::Cop::Base
     t: 'I18n.t / t',
     translate: 'I18n.t / t'
   }.freeze
-  RESTRICT_ON_SEND = %i[t translate format_cpf format_phone format_cep].freeze
+  RESTRICT_ON_SEND = [:t, :translate, :format_cpf, :format_phone, :format_cep].freeze
 
   def on_send(node)
     return unless inside_expect_block?(node)
@@ -39,7 +39,7 @@ class RuboCop::Cop::Munra::LiteralExpectation < RuboCop::Cop::Base
   private
 
   def forbidden_formatters
-    cop_config.fetch('ForbiddenFormatters', %w[format_cpf format_phone format_cep]).map(&:to_sym)
+    cop_config.fetch('ForbiddenFormatters', ['format_cpf', 'format_phone', 'format_cep']).map(&:to_sym)
   end
 
   def inside_expect_block?(node)

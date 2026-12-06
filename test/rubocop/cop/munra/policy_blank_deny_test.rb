@@ -5,8 +5,9 @@ require 'test_helper'
 describe RuboCop::Cop::Munra::PolicyBlankDeny do
   subject { inspect_cop(RuboCop::Cop::Munra::PolicyBlankDeny, source, filename, cop_config) }
 
-  let(:filename) { 'app/policies/admin/foo_policy.rb' }
   let(:cop_config) { {} }
+  let(:filename) { 'app/policies/admin/foo_policy.rb' }
+
   let(:default_message) do
     'Do not `return true` when `account_id` or `employee_id` is blank; blank must deny access.'
   end
@@ -204,6 +205,8 @@ describe RuboCop::Cop::Munra::PolicyBlankDeny do
 
   context 'when BlankAttributes is overridden' do
     let(:cop_config) { { 'BlankAttributes' => ['org_id'] } }
+    let(:expected_message) { 'Do not `return true` when `org_id` is blank; blank must deny access.' }
+
     let(:source) do
       <<~RUBY
         def show?
@@ -214,10 +217,7 @@ describe RuboCop::Cop::Munra::PolicyBlankDeny do
 
     it 'registers an offense for the configured attribute' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Do not `return true` when `org_id` is blank; blank must deny access.',
-        subject.first.message
-      )
+      assert_equal(expected_message, subject.first.message)
     end
   end
 

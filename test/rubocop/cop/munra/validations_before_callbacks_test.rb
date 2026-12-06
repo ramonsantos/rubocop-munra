@@ -4,6 +4,7 @@ require 'test_helper'
 
 describe RuboCop::Cop::Munra::ValidationsBeforeCallbacks do
   let(:filename) { 'app/models/foo.rb' }
+  let(:offense_message) { 'Declare `validates` / `validates_with` before ActiveRecord callbacks.' }
   let(:offenses) do
     inspect_cop(RuboCop::Cop::Munra::ValidationsBeforeCallbacks, source, filename)
   end
@@ -20,7 +21,7 @@ describe RuboCop::Cop::Munra::ValidationsBeforeCallbacks do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::ValidationsBeforeCallbacks::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 
@@ -36,7 +37,7 @@ describe RuboCop::Cop::Munra::ValidationsBeforeCallbacks do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::ValidationsBeforeCallbacks::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 
@@ -54,7 +55,7 @@ describe RuboCop::Cop::Munra::ValidationsBeforeCallbacks do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
-      assert_equal(RuboCop::Cop::Munra::ValidationsBeforeCallbacks::MSG, offenses.first.message)
+      assert_equal(offense_message, offenses.first.message)
     end
   end
 

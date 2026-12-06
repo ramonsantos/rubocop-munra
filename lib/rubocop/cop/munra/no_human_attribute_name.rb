@@ -14,7 +14,7 @@
 class RuboCop::Cop::Munra::NoHumanAttributeName < RuboCop::Cop::Base
   MSG = 'Use `I18n.t(\'activerecord.attributes...\')` instead of `human_attribute_name`.'
 
-  RESTRICT_ON_SEND = %i[human_attribute_name].freeze
+  RESTRICT_ON_SEND = [:human_attribute_name].freeze
 
   def on_send(node)
     return if defining_human_attribute_name?(node)

@@ -6,6 +6,8 @@ describe RuboCop::Cop::Munra::FlashSuccessName do
   subject { inspect_cop(cop_class, source, filename, cop_config) }
 
   let(:cop_class) { RuboCop::Cop::Munra::FlashSuccessName }
+  let(:name_key_message) { 'Flash success messages must include `name:` in the `I18n.t` / `t` call.' }
+  let(:title_key_message) { 'Flash success messages must include `title:` in the `I18n.t` / `t` call.' }
   let(:filename) { 'app/controllers/foo_controller.rb' }
   let(:cop_config) { {} }
 
@@ -18,10 +20,7 @@ describe RuboCop::Cop::Munra::FlashSuccessName do
 
     it 'registers an offense' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Flash success messages must include `name:` in the `I18n.t` / `t` call.',
-        subject.first.message
-      )
+      assert_equal(name_key_message, subject.first.message)
     end
   end
 
@@ -195,6 +194,7 @@ describe RuboCop::Cop::Munra::FlashSuccessName do
 
   context 'when RequiredInterpolationKey is overridden' do
     let(:cop_config) { { 'RequiredInterpolationKey' => 'title' } }
+
     let(:source) do
       <<~RUBY
         redirect_to root_path, notice: t('messages.success', title: record.name)
@@ -208,6 +208,7 @@ describe RuboCop::Cop::Munra::FlashSuccessName do
 
   context 'when RequiredInterpolationKey is overridden and missing' do
     let(:cop_config) { { 'RequiredInterpolationKey' => 'title' } }
+
     let(:source) do
       <<~RUBY
         redirect_to root_path, notice: t('messages.success', name: record.name)
@@ -216,15 +217,13 @@ describe RuboCop::Cop::Munra::FlashSuccessName do
 
     it 'registers an offense mentioning the overridden key' do
       assert_equal(1, subject.size)
-      assert_equal(
-        'Flash success messages must include `title:` in the `I18n.t` / `t` call.',
-        subject.first.message
-      )
+      assert_equal(title_key_message, subject.first.message)
     end
   end
 
   context 'when LocaleKeyFragment is overridden' do
     let(:cop_config) { { 'LocaleKeyFragment' => 'ok' } }
+
     let(:source) do
       <<~RUBY
         redirect_to root_path, notice: t('messages.ok')

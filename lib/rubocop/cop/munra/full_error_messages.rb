@@ -16,8 +16,8 @@ class RuboCop::Cop::Munra::FullErrorMessages < RuboCop::Cop::Base
 
   MSG = 'Assert the full error message set with `eq`, not `include`.'
 
-  RESTRICT_ON_SEND = %i[to].freeze
-  ERRORS_METHODS = %i[errors messages full_messages].freeze
+  RESTRICT_ON_SEND = [:to].freeze
+  ERRORS_METHODS = [:errors, :messages, :full_messages].freeze
 
   def on_send(node)
     return unless errors_include_expectation?(node)
@@ -42,10 +42,7 @@ class RuboCop::Cop::Munra::FullErrorMessages < RuboCop::Cop::Base
   end
 
   def expect_send?(receiver)
-    receiver.respond_to?(:send_type?) &&
-      receiver.send_type? &&
-      receiver.receiver.nil? &&
-      receiver.method_name == :expect
+    receiver.respond_to?(:send_type?) && receiver.send_type? && receiver.receiver.nil? && receiver.method_name == :expect
   end
 
   def errors_accessor?(node)

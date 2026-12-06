@@ -78,9 +78,11 @@ module CopTestHelper
       permitted_classes: [],
       aliases: false
     )
+
     merged = defaults.merge(
       cop_config.empty? ? {} : { cop_class.cop_name => defaults.fetch(cop_class.cop_name, {}).merge(cop_config) }
     )
+
     config = RuboCop::Config.new(merged, '/')
     investigate(cop_class, source, filename, config)
   end
