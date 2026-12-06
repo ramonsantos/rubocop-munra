@@ -695,6 +695,56 @@ end
 | Array
 |===
 
+[#munraliteralexpectation]
+== Munra/LiteralExpectation
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Expectations must use a literal, not a formatter, `I18n.t`, or `t`.
+
+Detects forbidden formatters (configurable) and i18n helpers inside
+`expect(...)` arguments so specs assert concrete values.
+
+[#examples-munraliteralexpectation]
+=== Examples
+
+[source,ruby]
+----
+# bad
+expect(I18n.t('foo.bar')).to eq('bar')
+
+# bad
+expect(t('foo.bar')).to eq('bar')
+
+# bad
+expect(format_cpf(user.cpf)).to eq('123.456.789-00')
+
+# good
+expect(user.cpf).to eq('123.456.789-00')
+
+# good
+expect(page).to have_content('Welcome')
+----
+
+[#configurable-attributes-munraliteralexpectation]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| ForbiddenFormatters
+| `format_cpf`, `format_phone`, `format_cep`
+| Array
+|===
+
 [#munranamedsubjectlayout]
 == Munra/NamedSubjectLayout
 

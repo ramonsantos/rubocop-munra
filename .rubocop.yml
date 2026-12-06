@@ -17,6 +17,7 @@ Metrics/BlockLength:
   AllowedMethods:
     - describe
     - context
+    - it
 
 Style/ClassAndModuleChildren:
   EnforcedStyle: compact
