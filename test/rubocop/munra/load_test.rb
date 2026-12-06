@@ -29,6 +29,7 @@ describe 'loading rubocop-munra' do
           assert(RuboCop::Cop::Munra::FlashSuccessName)
           assert(RuboCop::Cop::Munra::FullErrorMessages)
           assert(RuboCop::Cop::Munra::LetLayout)
+          assert(RuboCop::Cop::Munra::LiteralExpectation)
           assert(RuboCop::Cop::Munra::NamedSubjectLayout)
         end
       end
@@ -81,6 +82,7 @@ describe 'loading rubocop-munra' do
           assert_equal(true, subject.dig('Munra/FlashSuccessName', 'Enabled'))
           assert_equal(true, subject.dig('Munra/FullErrorMessages', 'Enabled'))
           assert_equal(true, subject.dig('Munra/LetLayout', 'Enabled'))
+          assert_equal(true, subject.dig('Munra/LiteralExpectation', 'Enabled'))
           assert_equal(true, subject.dig('Munra/NamedSubjectLayout', 'Enabled'))
         end
       end
