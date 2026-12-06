@@ -11,6 +11,10 @@
 #   end
 #
 #   # bad
+#   RSpec.shared_examples 'a model' do
+#   end
+#
+#   # bad
 #   it_behaves_like 'a model'
 #
 #   # good
@@ -20,13 +24,8 @@
 class RuboCop::Cop::Munra::NoSharedExamples < RuboCop::Cop::Base
   MSG = 'Do not use shared examples or shared contexts in specs.'
 
-  FORBIDDEN = %i[
-    shared_examples shared_examples_for shared_context
-    it_behaves_like it_should_behave_like include_examples include_context
-  ].freeze
-
   def on_send(node)
-    return unless FORBIDDEN.include?(node.method_name)
+    return unless forbidden_methods.include?(node.method_name)
     return unless rspec_send?(node)
 
     add_offense(node)
@@ -34,7 +33,22 @@ class RuboCop::Cop::Munra::NoSharedExamples < RuboCop::Cop::Base
 
   private
 
+  def forbidden_methods
+    Array(
+      cop_config.fetch(
+        'ForbiddenMethods', %w[
+          shared_examples shared_examples_for shared_context
+          it_behaves_like it_should_behave_like include_examples include_context
+        ]
+      )
+    ).map(&:to_sym)
+  end
+
   def rspec_send?(node)
-    node.receiver.nil? || (node.receiver.send_type? && %i[describe context].include?(node.receiver.method_name))
+    receiver = node.receiver
+    return true if receiver.nil?
+    return true if receiver.const_type? && receiver.short_name == :RSpec
+
+    receiver.send_type? && %i[describe context].include?(receiver.method_name)
   end
 end

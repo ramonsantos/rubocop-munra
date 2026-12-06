@@ -7,7 +7,7 @@ module RuboCop
   # Compact style (`module RuboCop::Munra`) needs that constant to exist already.
   module Munra
     # Gem version. Keep in sync with the changelog.
-    VERSION = '0.1.0'
+    VERSION = '0.2.0'
     # String form required by LintRoller::About.
     STRING = VERSION
   end

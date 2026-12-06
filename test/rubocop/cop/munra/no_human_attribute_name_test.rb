@@ -43,6 +43,30 @@ describe RuboCop::Cop::Munra::NoHumanAttributeName do
 
     it 'registers an offense' do
       assert_equal(1, offenses.size)
+      assert_equal(RuboCop::Cop::Munra::NoHumanAttributeName::MSG, offenses.first.message)
+    end
+  end
+
+  context 'when the call is inside an instance human_attribute_name definition' do
+    let(:filename) { 'app/models/student.rb' }
+    let(:source) do
+      <<~RUBY
+        def human_attribute_name(attr)
+          Other.human_attribute_name(attr)
+        end
+      RUBY
+    end
+
+    it 'allows the call' do
+      assert_empty(offenses)
+    end
+  end
+
+  context 'when I18n.t is used instead' do
+    let(:source) { "I18n.t('activerecord.attributes.student.name')" }
+
+    it 'registers nothing' do
+      assert_empty(offenses)
     end
   end
 end

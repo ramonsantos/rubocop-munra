@@ -4,6 +4,7 @@
 #
 # Not a cop. Loaded before cop files because of the `00_` prefix.
 # Include this module and call {#class_body_statements}.
+# Delegates unwrapping to {BodyStatements}.
 module RuboCop::Cop::Munra::ClassBodyHelper
   private
 
@@ -15,13 +16,6 @@ module RuboCop::Cop::Munra::ClassBodyHelper
   # @param class_node [RuboCop::AST::Node] a `class` or `module` node
   # @return [Array<RuboCop::AST::Node>]
   def class_body_statements(class_node)
-    body = class_node.body
-    return [] unless body
-
-    if body.begin_type?
-      body.children
-    else
-      [body]
-    end
+    RuboCop::Cop::Munra::BodyStatements.for(class_node)
   end
 end

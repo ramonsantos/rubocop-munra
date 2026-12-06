@@ -6,81 +6,175 @@ Munra:
   DocumentationExtension: .html
 
 Munra/AddressStateSelect:
+  Description: Prefer BrazilianState.options_for_select for address_state selects.
   Enabled: true
+  VersionAdded: '0.2.0'
+  Include:
+    - '**/*.erb'
+    - '**/*.html.erb'
   Attribute: address_state
   OptionsCall: BrazilianState.options_for_select
 
 Munra/AdminPolicy:
+  Description: Admin policies inherit the configured base and avoid forbidden methods.
   Enabled: true
+  VersionAdded: '0.2.0'
+  Include:
+    - 'app/policies/admin/**/*.rb'
   ExpectedSuperclass: Admin::ApplicationPolicy
   ForbiddenMethods:
     - new?
     - edit?
-    - secretary?
-    - teacher?
-    - same_account?
   AllowedResolveFiles: []
 
 Munra/BuiltinValidationOptions:
+  Description: Prefer validates_with for custom validations instead of shorthand keys.
   Enabled: true
+  VersionAdded: '0.2.0'
+  AllowedKeys:
+    - presence
+    - format
+    - uniqueness
+    - length
+    - numericality
+    - inclusion
+    - exclusion
+    - comparison
+    - acceptance
+    - confirmation
+    - absence
+    - allow_nil
+    - allow_blank
+    - if
+    - unless
+    - on
+    - strict
+    - message
+    - scope
+    - with
+    - conditions
 
 Munra/CustomValidator:
+  Description: Custom validators inherit ActiveModel::Validator and define validate.
   Enabled: true
+  VersionAdded: '0.2.0'
+  Include:
+    - 'app/validators/**/*.rb'
   RequiredSuperclass: ActiveModel::Validator
   ForbiddenSuperclassPattern: EachValidator
   RequiredMethod: validate
 
 Munra/EmailFormat:
+  Description: Email attributes use EmailFormatValidator and skip Devise validatable.
   Enabled: true
+  VersionAdded: '0.2.0'
   Attribute: email
   Validator: EmailFormatValidator
   DeviseSkipModule: validatable
 
 Munra/FlashSuccessLocaleName:
+  Description: Controller success locale entries interpolate the resource name.
   Enabled: true
+  VersionAdded: '0.2.0'
+  Include:
+    - 'config/locales/**/*.yml'
   RequiredInterpolation: "%{name}"
   SectionKey: controllers
   EntryKey: success
 
 Munra/FlashSuccessName:
+  Description: Flash success translations pass the resource name interpolation.
   Enabled: true
+  VersionAdded: '0.2.0'
   RequiredInterpolationKey: name
   LocaleKeyFragment: success
 
 Munra/FullErrorMessages:
+  Description: Assert the full error message set with eq, not include.
   Enabled: true
-
+  VersionAdded: '0.2.0'
+  Include:
+    - '**/spec/**/*.rb'
 
 Munra/LetLayout:
+  Description: Enforce blank lines and ordering for single-line versus multi-line let.
   Enabled: true
-
+  VersionAdded: '0.2.0'
+  Include:
+    - '**/spec/**/*.rb'
 
 Munra/NamedSubjectLayout:
+  Description: Named subject must be first; do not repeat its body in expect.
   Enabled: true
+  VersionAdded: '0.2.0'
+  Include:
+    - '**/spec/**/*.rb'
+  HttpMethods:
+    - get
+    - post
+    - put
+    - patch
+    - delete
 
 Munra/NoHumanAttributeName:
+  Description: Prefer I18n.t over human_attribute_name.
   Enabled: true
+  VersionAdded: '0.2.0'
 
 Munra/NoInlineValidation:
+  Description: Prefer validates_with over an inline validate.
   Enabled: true
+  VersionAdded: '0.2.0'
 
 Munra/NoLeadingDot:
+  Description: Do not break method chains with a leading dot on a new line.
   Enabled: true
+  VersionAdded: '0.2.0'
 
 Munra/NoSharedExamples:
+  Description: Disallow shared examples and shared contexts.
   Enabled: true
+  VersionAdded: '0.2.0'
+  Include:
+    - '**/spec/**/*.rb'
+  ForbiddenMethods:
+    - shared_examples
+    - shared_examples_for
+    - shared_context
+    - it_behaves_like
+    - it_should_behave_like
+    - include_examples
+    - include_context
 
 Munra/NoSpecMethod:
+  Description: Do not define methods in spec files; use let and helpers.
   Enabled: true
+  VersionAdded: '0.2.0'
+  Include:
+    - '**/spec/**/*.rb'
 
 Munra/NoTransactionExit:
+  Description: Do not use return or next inside a transaction block.
   Enabled: true
+  VersionAdded: '0.2.0'
+  TransactionMethods:
+    - transaction
+    - with_lock
 
 Munra/ServiceObject:
+  Description: Service objects inherit ApplicationService and keep call private.
   Enabled: true
+  VersionAdded: '0.2.0'
   ExpectedSuffix: Service
   ExpectedSuperclass: ApplicationService
   RequirePrivateCall: true
 
 Munra/SuccessErrorSiblings:
+  Description: Sibling contexts must be when success or when error only.
   Enabled: true
+  VersionAdded: '0.2.0'
+  Include:
+    - '**/spec/**/*.rb'
+  AllowedContextNames:
+    - when success
+    - when error

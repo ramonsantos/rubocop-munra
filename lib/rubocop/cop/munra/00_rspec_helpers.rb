@@ -4,6 +4,9 @@
 #
 # Not a cop. Cops that inspect spec structure include this module
 # instead of reimplementing the same node checks.
+#
+# `example_group?` allows a receiver so `RSpec.describe` matches.
+# `example?` and `let?` require a nil receiver (plain `it` / `let`).
 module RuboCop::Cop::Munra::RSpecHelpers
   # Example-group method names treated as a group.
   EXAMPLE_GROUP_METHODS = %i[describe context].freeze
@@ -54,13 +57,6 @@ module RuboCop::Cop::Munra::RSpecHelpers
   # @param node [RuboCop::AST::Node] a block node
   # @return [Array<RuboCop::AST::Node>]
   def block_statement_children(node)
-    body = node.body
-    return [] unless body
-
-    if body.begin_type?
-      body.children
-    else
-      [body]
-    end
+    RuboCop::Cop::Munra::BodyStatements.for(node)
   end
 end

@@ -95,16 +95,51 @@ class RuboCop::Cop::Munra::ServiceObject < RuboCop::Cop::Base
   end
 
   def find_call_method(node)
-    class_body_statements(node).find { |child| child.def_type? && child.method_name == :call }
+    class_body_statements(node).each do |child|
+      return child if call_def?(child)
+
+      inline = private_inline_call(child)
+      return inline if inline
+    end
+    nil
+  end
+
+  def call_def?(node)
+    node.def_type? && node.method_name == :call
+  end
+
+  def private_inline_call(node)
+    return unless node.send_type? && node.method_name == :private
+
+    node.arguments.find { |arg| call_def?(arg) }
   end
 
   def call_declared_private?(class_node, call_def)
+    return true if private_inline_def?(call_def)
+
     visibility = :public
     class_body_statements(class_node).each do |child|
-      return true if child == call_def && visibility == :private
+      return true if private_call_symbol?(child)
 
-      visibility = :private if child.send_type? && child.method_name == :private && child.arguments.empty?
+      visibility = update_visibility(child, visibility)
+      return true if child == call_def && visibility == :private
     end
     false
+  end
+
+  def private_inline_def?(call_def)
+    parent = call_def.parent
+    parent.is_a?(RuboCop::AST::SendNode) && parent.method_name == :private
+  end
+
+  def private_call_symbol?(child)
+    child.send_type? && child.method_name == :private &&
+      child.arguments.any? { |arg| arg.sym_type? && arg.value == :call }
+  end
+
+  def update_visibility(child, visibility)
+    return :private if child.send_type? && child.method_name == :private && child.arguments.empty?
+
+    visibility
   end
 end

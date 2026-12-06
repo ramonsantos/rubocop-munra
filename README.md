@@ -6,6 +6,8 @@ Requires Ruby 3.2.0 or newer.
 
 **Documentation:** https://ramonsantos.github.io/rubocop-munra/
 
+**Changelog:** [CHANGELOG.md](CHANGELOG.md)
+
 ## Installation
 
 ```ruby
@@ -26,11 +28,43 @@ plugins:
   - rubocop-munra
 ```
 
-Enable or disable the department, restrict paths, and override cop options in the app. The gem keeps the defaults.
+Disable a cop or override options:
 
-Configuration examples, `Include` / `Exclude`, and option overrides: [Usage](https://ramonsantos.github.io/rubocop-munra/rubocop-munra/usage.html) ([source](docs/usage.md)).
+```yaml
+Munra/NoLeadingDot:
+  Enabled: false
 
-Per-cop reference: [Munra cops](https://ramonsantos.github.io/rubocop-munra/rubocop-munra/cops_munra.html).
+Munra/ServiceObject:
+  ExpectedSuperclass: ApplicationService
+  RequirePrivateCall: true
+```
+
+More configuration examples (`Include` / `Exclude`, department switches): [Usage](https://ramonsantos.github.io/rubocop-munra/rubocop-munra/usage.html).
+
+Per-cop reference (18 cops): [Munra cops](https://ramonsantos.github.io/rubocop-munra/rubocop-munra/cops_munra.html).
+
+## Cops
+
+| Cop | Purpose |
+| --- | --- |
+| `Munra/AddressStateSelect` | Prefer configured state select helpers in ERB |
+| `Munra/AdminPolicy` | Admin policies inherit the configured base |
+| `Munra/BuiltinValidationOptions` | Prefer `validates_with` over custom shorthand keys |
+| `Munra/CustomValidator` | Custom validators inherit `ActiveModel::Validator` |
+| `Munra/EmailFormat` | Email attributes use the configured validator |
+| `Munra/FlashSuccessLocaleName` | Success locale strings interpolate the name |
+| `Munra/FlashSuccessName` | Flash success `t` calls pass the name key |
+| `Munra/FullErrorMessages` | Assert full error sets with `eq`, not `include` |
+| `Munra/LetLayout` | Blank lines and order for `let` / `let!` |
+| `Munra/NamedSubjectLayout` | Named `subject` first; do not repeat its body |
+| `Munra/NoHumanAttributeName` | Prefer `I18n.t` over `human_attribute_name` |
+| `Munra/NoInlineValidation` | Prefer `validates_with` over inline `validate` |
+| `Munra/NoLeadingDot` | No leading-dot method chains |
+| `Munra/NoSharedExamples` | Disallow shared examples / contexts |
+| `Munra/NoSpecMethod` | No `def` in spec files |
+| `Munra/NoTransactionExit` | No `return` / `next` in transaction blocks |
+| `Munra/ServiceObject` | `*Service` objects follow the configured shape |
+| `Munra/SuccessErrorSiblings` | Restricted `when success` / `when error` siblings |
 
 ## Development
 

@@ -23,10 +23,7 @@ describe RuboCop::Cop::Munra::LetLayout do
 
     it 'registers one padding offense' do
       assert_equal(1, offenses.size)
-      assert_equal(
-        'Add a blank line before and after multi-line `let` declarations.',
-        offenses.first.message
-      )
+      assert_equal(subject::MSG_MULTILINE_LEADING, offenses.first.message)
     end
   end
 
@@ -51,7 +48,6 @@ describe RuboCop::Cop::Munra::LetLayout do
       <<~RUBY
         RSpec.describe Foo do
           let(:a) { 1 }
-          # kept with the group
           let(:b) { 2 }
         end
       RUBY
@@ -121,10 +117,7 @@ describe RuboCop::Cop::Munra::LetLayout do
 
     it 'registers padding and ordering offenses' do
       assert_equal(
-        [
-          'Add a blank line before and after multi-line `let` declarations.',
-          'Single-line `let` declarations must come before multi-line `let` blocks.'
-        ],
+        [subject::MSG_MULTILINE_TRAILING, subject::MSG_SINGLE_BEFORE_MULTILINE],
         messages
       )
     end
@@ -266,9 +259,9 @@ describe RuboCop::Cop::Munra::LetLayout do
     it 'registers each offense' do
       assert_equal(
         [
-          'Do not add blank lines between single-line `let` declarations.',
-          'Add a blank line before and after multi-line `let` declarations.',
-          'Single-line `let` declarations must come before multi-line `let` blocks.'
+          subject::MSG_SINGLE_GAP,
+          subject::MSG_MULTILINE_LEADING,
+          subject::MSG_SINGLE_BEFORE_MULTILINE
         ],
         messages
       )

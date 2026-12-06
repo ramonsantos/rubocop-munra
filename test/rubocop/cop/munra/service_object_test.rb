@@ -226,6 +226,35 @@ describe RuboCop::Cop::Munra::ServiceObject do
     end
   end
 
+  context 'when call is marked private with private :call' do
+    let(:source) do
+      <<~RUBY
+        class FooService < ApplicationService
+          def call; end
+          private :call
+        end
+      RUBY
+    end
+
+    it 'registers no offense' do
+      assert_empty(subject)
+    end
+  end
+
+  context 'when call is declared as private def call' do
+    let(:source) do
+      <<~RUBY
+        class FooService < ApplicationService
+          private def call; end
+        end
+      RUBY
+    end
+
+    it 'registers no offense' do
+      assert_empty(subject)
+    end
+  end
+
   context 'when RequirePrivateCall is false' do
     let(:cop_config) { { 'RequirePrivateCall' => false } }
     let(:source) do

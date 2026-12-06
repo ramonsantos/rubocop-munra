@@ -49,4 +49,27 @@ describe RuboCop::Cop::Munra::BuiltinValidationOptions do
       assert_empty(subject)
     end
   end
+
+  context 'when AllowedKeys is overridden' do
+    subject do
+      inspect_cop(
+        RuboCop::Cop::Munra::BuiltinValidationOptions,
+        source,
+        filename,
+        'AllowedKeys' => %w[presence custom]
+      )
+    end
+
+    let(:source) do
+      <<~RUBY
+        class Foo < ApplicationRecord
+          validates :name, custom: true
+        end
+      RUBY
+    end
+
+    it 'does not register an offense for the allowed custom key' do
+      assert_empty(subject)
+    end
+  end
 end

@@ -6,15 +6,21 @@
 #
 # @example
 #   # bad
-#   def helper
+#   RSpec.describe Foo do
+#     def helper
+#     end
 #   end
 #
 #   # bad
-#   def self.helper
+#   RSpec.describe Foo do
+#     def self.helper
+#     end
 #   end
 #
 #   # good
-#   let(:user) { build_user }
+#   RSpec.describe Foo do
+#     let(:user) { build_user }
+#   end
 class RuboCop::Cop::Munra::NoSpecMethod < RuboCop::Cop::Base
   MSG = 'Do not define methods in spec files; use `let` and helpers.'
 

@@ -77,6 +77,19 @@ describe RuboCop::Cop::Munra::AdminPolicy do
     end
   end
 
+  context 'when a non-admin policy class is present' do
+    let(:source) do
+      <<~RUBY
+        class UserPolicy
+        end
+      RUBY
+    end
+
+    it 'registers no offense' do
+      assert_empty(subject)
+    end
+  end
+
   context 'when ExpectedSuperclass is overridden' do
     let(:cop_config) { { 'ExpectedSuperclass' => 'Admin::BasePolicy' } }
     let(:source) do

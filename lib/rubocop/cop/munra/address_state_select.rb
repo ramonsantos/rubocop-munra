@@ -25,10 +25,10 @@ class RuboCop::Cop::Munra::AddressStateSelect < RuboCop::Cop::Base
       add_offense(range, message: text_offense_message)
     end
 
-    return unless source.match?(select_pattern)
-    return if source.match?(options_pattern)
-
     each_match_range(source, select_pattern) do |range|
+      segment = select_segment(source, range.begin_pos)
+      next if segment.match?(options_pattern)
+
       add_offense(range, message: options_offense_message)
     end
   end
@@ -89,5 +89,13 @@ class RuboCop::Cop::Munra::AddressStateSelect < RuboCop::Cop::Base
       match = Regexp.last_match
       yield(Parser::Source::Range.new(processed_source.buffer, match.begin(0), match.end(0)))
     end
+  end
+
+  # Limits the options check to the surrounding ERB tag or line so a good
+  # select elsewhere in the file does not waive a bad one.
+  def select_segment(source, begin_pos)
+    close = source.index('%>', begin_pos)
+    end_pos = close.nil? ? source.length : close
+    source[begin_pos...end_pos]
   end
 end

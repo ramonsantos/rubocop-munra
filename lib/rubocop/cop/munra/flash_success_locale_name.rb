@@ -2,6 +2,10 @@
 
 # Controller flash success locale strings must include the configured interpolation.
 #
+# Uses a line-oriented YAML scan. Folded/literal multiline scalars, anchors, and
+# other complex YAML shapes may not be detected; keep success entries as plain
+# quoted scalars when possible.
+#
 # @example
 #   # bad
 #   # config/locales/pt-BR.yml

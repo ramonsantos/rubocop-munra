@@ -3,6 +3,7 @@
 # Disallows `return` and `next` inside a transaction block.
 #
 # Abort the transaction with `raise ActiveRecord::Rollback` instead.
+# `break` and `throw` are out of scope for this cop.
 #
 # @example
 #   # bad
@@ -18,6 +19,11 @@
 #   # good
 #   ApplicationRecord.transaction do
 #     raise ActiveRecord::Rollback
+#   end
+#
+#   # good
+#   record.with_lock do
+#     raise ActiveRecord::Rollback if skip?
 #   end
 class RuboCop::Cop::Munra::NoTransactionExit < RuboCop::Cop::Base
   include RuboCop::Cop::Munra::TransactionBlockMixin

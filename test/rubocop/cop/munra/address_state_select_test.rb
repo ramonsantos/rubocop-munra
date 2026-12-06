@@ -121,6 +121,29 @@ describe RuboCop::Cop::Munra::AddressStateSelect do
     end
   end
 
+  context 'when one select is good and another lacks options' do
+    let(:source) do
+      <<~ERB
+        <%= form.select :address_state, BrazilianState.options_for_select %>
+        <%= form.select :address_state, [['PE', 'PE']] %>
+      ERB
+    end
+
+    it 'registers an offense only for the bad select' do
+      assert_equal(1, subject.size)
+      assert_includes(subject.first.message, 'BrazilianState.options_for_select')
+    end
+  end
+
+  context 'when a select appears without an ERB closer' do
+    let(:source) { "<%= form.select :address_state, [['PE', 'PE']]" }
+
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_includes(subject.first.message, 'BrazilianState.options_for_select')
+    end
+  end
+
   context 'when the source has neither a text field nor a select for the attribute' do
     let(:source) do
       <<~ERB

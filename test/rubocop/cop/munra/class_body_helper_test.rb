@@ -42,4 +42,15 @@ describe RuboCop::Cop::Munra::ClassBodyHelper do
       assert(statements.all?(&:def_type?))
     end
   end
+
+  context 'when the module has one statement' do
+    let(:statements) do
+      statements_in("module Foo\n  def a; end\nend")
+    end
+
+    it 'wraps that statement' do
+      assert_equal(1, statements.size)
+      assert(statements.first.def_type?)
+    end
+  end
 end

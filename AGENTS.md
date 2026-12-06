@@ -32,7 +32,7 @@ The published gem must run on every Ruby from 3.2.0 upward. Do not use syntax or
 | Defaults / options | `config/default.yml` (`Munra/<CopName>`) |
 | Cop test | `test/rubocop/cop/munra/<snake_case>_test.rb` (Minitest) |
 | Other class test | `test/` path that mirrors `lib/`, one test class per implementation class |
-| User guide | `docs/usage.md` |
+| User guide | `docs/modules/ROOT/pages/` (`installation.adoc`, `usage.adoc`) |
 | Generated cop reference | `docs/modules/ROOT/pages/cops_munra.adoc` |
 
 `lib/rubocop/cop/munra.rb` `require`s every file in `munra/` in alphabetical order. Helpers use the `00_` prefix so they load before cops. Do not edit the loader when adding a cop.
@@ -78,7 +78,9 @@ When a cop, its comment, or `config/default.yml` changes, regenerate the referen
 bundle exec rake generate_cops_documentation
 ```
 
-Do not hand-edit `docs/modules/ROOT/pages/cops_munra.adoc` or `docs/modules/ROOT/pages/cops.adoc`. After `rake generate_cops_documentation`, the cop sections in `cops_munra.adoc` must remain in alphabetical order by cop name. Include the regenerated files in the same change set (commit them under Orca Git rules; leave them unstaged outside Orca). Update `docs/usage.md` when install or configuration behavior changes. The guide must keep working examples of enabling the plugin, disabling a cop, `Include` / `Exclude`, and overriding options.
+Do not hand-edit `docs/modules/ROOT/pages/cops_munra.adoc` or `docs/modules/ROOT/pages/cops.adoc`. After `rake generate_cops_documentation`, the cop sections in `cops_munra.adoc` must remain in alphabetical order by cop name. Include the regenerated files in the same change set (commit them under Orca Git rules; leave them unstaged outside Orca).
+
+Consumer guides are the Antora pages under `docs/modules/ROOT/pages/` (`installation.adoc`, `usage.adoc`, `index.adoc`). Update those when install or configuration behavior changes. Keep working examples of enabling the plugin, disabling a cop, `Include` / `Exclude`, and overriding real option keys (for example `Munra/ServiceObject`). `docs/usage.md` is only a pointer to the published site and contributor notes.
 
 ## New cop
 
