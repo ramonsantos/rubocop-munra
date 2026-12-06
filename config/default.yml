@@ -167,6 +167,12 @@ Munra/NoTransactionExit:
     - transaction
     - with_lock
 
+Munra/PolicyBlankDeny:
+  Enabled: true
+  BlankAttributes:
+    - account_id
+    - employee_id
+
 Munra/ServiceObject:
   Description: Service objects inherit ApplicationService and keep call private.
   Enabled: true
