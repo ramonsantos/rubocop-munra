@@ -116,6 +116,9 @@ Munra/NamedSubjectLayout:
     - patch
     - delete
 
+Munra/NoCurrentDateInSystemSpec:
+  Enabled: true
+
 Munra/NoHumanAttributeName:
   Description: Prefer I18n.t over human_attribute_name.
   Enabled: true
