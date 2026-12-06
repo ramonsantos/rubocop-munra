@@ -5,9 +5,11 @@ require 'test_helper'
 describe 'loading rubocop-munra' do
   context 'when constants are loaded' do
     it 'defines the helpers and the plugin' do
+      assert(RuboCop::Cop::Munra::AddressFieldsOrder)
       assert(RuboCop::Cop::Munra::AddressStateSelect)
       assert(RuboCop::Cop::Munra::AdminPolicy)
       assert(RuboCop::Cop::Munra::BodyStatements)
+      assert(RuboCop::Cop::Munra::BrazilianStateInclusion)
       assert(RuboCop::Cop::Munra::BuiltinValidationOptions)
       assert(RuboCop::Cop::Munra::ClassBodyHelper)
       assert(RuboCop::Cop::Munra::CustomValidator)
@@ -31,6 +33,7 @@ describe 'loading rubocop-munra' do
       assert(RuboCop::Cop::Munra::ServiceObject)
       assert(RuboCop::Cop::Munra::SuccessErrorSiblings)
       assert(RuboCop::Cop::Munra::TransactionBlockMixin)
+      assert(RuboCop::Cop::Munra::ValidationsBeforeCallbacks)
       assert(RuboCop::Munra::Plugin)
     end
   end
@@ -44,8 +47,10 @@ describe 'loading rubocop-munra' do
       assert(subject.dig('Munra', 'DocumentationBaseURL'))
       assert(subject.dig('Munra', 'DocumentationExtension'))
       assert_equal(true, subject.dig('Munra', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/AddressFieldsOrder', 'Enabled'))
       assert_equal(true, subject.dig('Munra/AddressStateSelect', 'Enabled'))
       assert_equal(true, subject.dig('Munra/AdminPolicy', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/BrazilianStateInclusion', 'Enabled'))
       assert_equal(true, subject.dig('Munra/BuiltinValidationOptions', 'Enabled'))
       assert_equal(true, subject.dig('Munra/CustomValidator', 'Enabled'))
       assert_equal(true, subject.dig('Munra/EmailFormat', 'Enabled'))
@@ -66,6 +71,7 @@ describe 'loading rubocop-munra' do
       assert_equal(true, subject.dig('Munra/PolicyBlankDeny', 'Enabled'))
       assert_equal(true, subject.dig('Munra/ServiceObject', 'Enabled'))
       assert_equal(true, subject.dig('Munra/SuccessErrorSiblings', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/ValidationsBeforeCallbacks', 'Enabled'))
     end
 
     it 'sets VersionAdded and Include defaults for scoped cops' do
