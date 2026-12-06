@@ -16,8 +16,10 @@ describe 'loading rubocop-munra' do
 
     context 'when Munra cop constants are defined' do
       it 'defines the Munra cops' do
+        assert(RuboCop::Cop::Munra::AddressFieldsOrder)
         assert(RuboCop::Cop::Munra::AddressStateSelect)
         assert(RuboCop::Cop::Munra::AdminPolicy)
+        assert(RuboCop::Cop::Munra::BrazilianStateInclusion)
         assert(RuboCop::Cop::Munra::BuiltinValidationOptions)
         assert(RuboCop::Cop::Munra::CustomValidator)
         assert(RuboCop::Cop::Munra::DigitsOnlyAttributes)
@@ -38,6 +40,7 @@ describe 'loading rubocop-munra' do
         assert(RuboCop::Cop::Munra::PolicyBlankDeny)
         assert(RuboCop::Cop::Munra::ServiceObject)
         assert(RuboCop::Cop::Munra::SuccessErrorSiblings)
+        assert(RuboCop::Cop::Munra::ValidationsBeforeCallbacks)
       end
     end
   end
@@ -57,8 +60,10 @@ describe 'loading rubocop-munra' do
 
     context 'when reading registered cop Enabled flags' do
       it 'enables the registered cops' do
+        assert_equal(true, subject.dig('Munra/AddressFieldsOrder', 'Enabled'))
         assert_equal(true, subject.dig('Munra/AddressStateSelect', 'Enabled'))
         assert_equal(true, subject.dig('Munra/AdminPolicy', 'Enabled'))
+        assert_equal(true, subject.dig('Munra/BrazilianStateInclusion', 'Enabled'))
         assert_equal(true, subject.dig('Munra/BuiltinValidationOptions', 'Enabled'))
         assert_equal(true, subject.dig('Munra/CustomValidator', 'Enabled'))
         assert_equal(true, subject.dig('Munra/DigitsOnlyAttributes', 'Enabled'))
@@ -79,6 +84,7 @@ describe 'loading rubocop-munra' do
         assert_equal(true, subject.dig('Munra/PolicyBlankDeny', 'Enabled'))
         assert_equal(true, subject.dig('Munra/ServiceObject', 'Enabled'))
         assert_equal(true, subject.dig('Munra/SuccessErrorSiblings', 'Enabled'))
+        assert_equal(true, subject.dig('Munra/ValidationsBeforeCallbacks', 'Enabled'))
       end
     end
 

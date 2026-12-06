@@ -5,6 +5,17 @@ Munra:
   DocumentationBaseURL: https://ramonsantos.github.io/rubocop-munra/rubocop-munra
   DocumentationExtension: .html
 
+Munra/AddressFieldsOrder:
+  Enabled: true
+  OrderedFields:
+    - address_zip_code
+    - address_state
+    - address_city
+    - address_district
+    - address_street
+    - address_number
+    - address_complement
+
 Munra/AddressStateSelect:
   Description: Prefer BrazilianState.options_for_select for address_state selects.
   Enabled: true
@@ -26,6 +37,11 @@ Munra/AdminPolicy:
     - new?
     - edit?
   AllowedResolveFiles: []
+
+Munra/BrazilianStateInclusion:
+  Enabled: true
+  Attribute: address_state
+  InclusionConstant: BrazilianState::CODES
 
 Munra/BuiltinValidationOptions:
   Description: Prefer validates_with for custom validations instead of shorthand keys.
@@ -198,3 +214,6 @@ Munra/SuccessErrorSiblings:
   AllowedContextNames:
     - when success
     - when error
+
+Munra/ValidationsBeforeCallbacks:
+  Enabled: true
