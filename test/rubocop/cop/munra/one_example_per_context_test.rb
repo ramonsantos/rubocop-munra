@@ -29,6 +29,27 @@ describe RuboCop::Cop::Munra::OneExamplePerContext do
     end
   end
 
+  context 'when a focused group has more than one focused example' do
+    let(:source) do
+      <<~RUBY
+        RSpec.fdescribe Foo do
+          fcontext 'when foo' do
+            fit 'does one thing' do
+            end
+
+            fit 'does another thing' do
+            end
+          end
+        end
+      RUBY
+    end
+
+    it 'registers an offense on the second example' do
+      assert_equal(1, offenses.size)
+      assert_equal(offense_message, offenses.first.message)
+    end
+  end
+
   context 'when a context has more than one specify' do
     let(:source) do
       <<~RUBY

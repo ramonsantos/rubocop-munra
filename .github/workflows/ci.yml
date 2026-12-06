@@ -64,4 +64,4 @@ jobs:
         run: bundle exec bundler-audit check --update
 
       - name: npm audit
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --audit-level=high

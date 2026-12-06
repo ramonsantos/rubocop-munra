@@ -20,6 +20,7 @@ Gem::Specification.new do |spec|
   spec.metadata['bug_tracker_uri'] = 'https://github.com/ramonsantos/rubocop-munra/issues'
   spec.metadata['changelog_uri'] =
     'https://github.com/ramonsantos/rubocop-munra/blob/main/CHANGELOG.md'
+  spec.metadata['allowed_push_host'] = 'https://rubygems.org'
   spec.metadata['default_lint_roller_plugin'] = 'RuboCop::Munra::Plugin'
   spec.metadata['rubygems_mfa_required'] = 'true'
 

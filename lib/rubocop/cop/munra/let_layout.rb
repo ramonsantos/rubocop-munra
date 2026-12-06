@@ -138,9 +138,13 @@ class RuboCop::Cop::Munra::LetLayout < RuboCop::Cop::Base
 
     next_source = processed_source.lines[next_line - 1]
     return if next_source.strip.empty?
-    return if next_source.strip == 'end'
+    return if block_closer_line?(next_source)
 
     add_offense(let_node, message: MSG_MULTILINE_TRAILING)
+  end
+
+  def block_closer_line?(line)
+    ['end', '}'].include?(line.strip)
   end
 
   def multiline_let_needs_leading_padding?(previous_line)
@@ -153,6 +157,9 @@ class RuboCop::Cop::Munra::LetLayout < RuboCop::Cop::Base
 
   def block_opener_line?(line)
     stripped = line.strip
-    stripped.end_with?(' do') || stripped == 'do'
+    return true if stripped.end_with?('{')
+    return true if stripped.match?(/\bdo(\s*\|.*\|)?\s*\z/)
+
+    false
   end
 end

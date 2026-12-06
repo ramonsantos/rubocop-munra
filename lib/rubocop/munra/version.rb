@@ -8,7 +8,5 @@ module RuboCop
   module Munra
     # Gem version. Keep in sync with the changelog.
     VERSION = '1.0.0'
-    # String form required by LintRoller::About.
-    STRING = VERSION
   end
 end

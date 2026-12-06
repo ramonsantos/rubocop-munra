@@ -156,6 +156,30 @@ describe RuboCop::Cop::Munra::AddressStateSelect do
     end
   end
 
+  context 'when collection_select names address_state' do
+    let(:source) do
+      <<~ERB
+        <%= form.collection_select :address_state, BrazilianState.all, :id, :name %>
+      ERB
+    end
+
+    it 'registers no offense' do
+      assert_empty(subject)
+    end
+  end
+
+  context 'when rich_text_field names address_state' do
+    let(:source) do
+      <<~ERB
+        <%= form.rich_text_field :address_state %>
+      ERB
+    end
+
+    it 'registers no offense' do
+      assert_empty(subject)
+    end
+  end
+
   context 'when Attribute and OptionsCall are overridden' do
     let(:cop_config) do
       {

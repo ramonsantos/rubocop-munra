@@ -64,9 +64,9 @@ class RuboCop::Cop::Munra::DigitsOnlyAttributes < RuboCop::Cop::Base
 
   def model_validates_attribute?(node, attr)
     node.each_descendant(:send).any? do |send|
-      next false unless [:validates, :validates_with].include?(send.method_name)
+      next false unless send.method_name == :validates
 
-      send.arguments.first&.sym_type? && send.arguments.first.value == attr
+      send.arguments.any? { |arg| arg.sym_type? && arg.value == attr }
     end
   end
 
@@ -75,11 +75,11 @@ class RuboCop::Cop::Munra::DigitsOnlyAttributes < RuboCop::Cop::Base
     node.each_descendant(:send) do |send|
       next unless send.method_name == :before_validation
 
-      symbol = send.arguments.first
-      next unless symbol&.sym_type?
-      next unless symbol.value.to_s.match?(pattern)
+      send.arguments.select(&:sym_type?).each do |symbol|
+        next unless symbol.value.to_s.match?(pattern)
 
-      add_offense(send, message: format(MSG_NORMALIZE, attr: symbol.value, normalizer: normalizer_method))
+        add_offense(send, message: format(MSG_NORMALIZE, attr: symbol.value, normalizer: normalizer_method))
+      end
     end
   end
 

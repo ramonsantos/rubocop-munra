@@ -133,6 +133,21 @@ describe RuboCop::Cop::Munra::PolicyBlankDeny do
     end
   end
 
+  context 'when return true uses safe-navigation on the blank predicate' do
+    let(:source) do
+      <<~RUBY
+        def show?
+          return true if record.account_id&.blank?
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, subject.size)
+      assert_equal(default_message, subject.first.message)
+    end
+  end
+
   context 'when return true uses unless with present?' do
     let(:source) do
       <<~RUBY

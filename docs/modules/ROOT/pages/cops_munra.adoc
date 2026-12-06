@@ -281,7 +281,7 @@ validates_with CustomValidator
 | Name | Default value | Configurable values
 
 | AllowedKeys
-| `presence`, `format`, `uniqueness`, `length`, `numericality`, `inclusion`, `exclusion`, `comparison`, `acceptance`, `confirmation`, `absence`, `allow_nil`, `allow_blank`, `if`, `unless`, `true`, `strict`, `message`, `scope`, `with`, `conditions`
+| `presence`, `format`, `uniqueness`, `length`, `numericality`, `inclusion`, `exclusion`, `comparison`, `acceptance`, `confirmation`, `absence`, `allow_nil`, `allow_blank`, `if`, `unless`, `on`, `strict`, `message`, `scope`, `with`, `conditions`
 | Array
 |===
 

@@ -59,6 +59,38 @@ describe RuboCop::Cop::Munra::ValidationsBeforeCallbacks do
     end
   end
 
+  context 'when validates appears after an around callback' do
+    let(:source) do
+      <<~RUBY
+        class Foo < ApplicationRecord
+          around_save :with_lock
+          validates :name, presence: true
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, offenses.size)
+      assert_equal(offense_message, offenses.first.message)
+    end
+  end
+
+  context 'when validates appears after after_commit variants' do
+    let(:source) do
+      <<~RUBY
+        class Foo < ApplicationRecord
+          after_create_commit :notify
+          validates :name, presence: true
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, offenses.size)
+      assert_equal(offense_message, offenses.first.message)
+    end
+  end
+
   context 'when validates appears before callbacks' do
     let(:source) do
       <<~RUBY

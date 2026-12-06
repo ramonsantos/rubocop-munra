@@ -261,6 +261,82 @@ describe RuboCop::Cop::Munra::ServiceObject do
     end
   end
 
+  context 'when call is public again after a private section' do
+    let(:source) do
+      <<~RUBY
+        class FooService < ApplicationService
+          private
+
+          def other; end
+
+          public
+
+          def call; end
+        end
+      RUBY
+    end
+
+    it 'registers a public call offense' do
+      assert_equal(1, subject.size)
+      assert_equal(call_public_message, subject.first.message)
+    end
+  end
+
+  context 'when call is protected after a private section' do
+    let(:source) do
+      <<~RUBY
+        class FooService < ApplicationService
+          private
+
+          def other; end
+
+          protected
+
+          def call; end
+        end
+      RUBY
+    end
+
+    it 'registers a public call offense' do
+      assert_equal(1, subject.size)
+      assert_equal(call_public_message, subject.first.message)
+    end
+  end
+
+  context 'when a no-arg send sits between private and call' do
+    let(:source) do
+      <<~RUBY
+        class FooService < ApplicationService
+          private
+
+          raise
+
+          def call; end
+        end
+      RUBY
+    end
+
+    it 'keeps call private' do
+      assert_empty(subject)
+    end
+  end
+
+  context 'when the class is the expected service base' do
+    let(:filename) { 'app/services/application_service.rb' }
+
+    let(:source) do
+      <<~RUBY
+        class ApplicationService
+          def call; end
+        end
+      RUBY
+    end
+
+    it 'registers no offense' do
+      assert_empty(subject)
+    end
+  end
+
   context 'when the class body is empty' do
     let(:source) do
       <<~RUBY

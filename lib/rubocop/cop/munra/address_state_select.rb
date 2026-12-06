@@ -51,7 +51,7 @@ class RuboCop::Cop::Munra::AddressStateSelect < RuboCop::Cop::Base
     attr = attribute_pattern
     @text_field_pattern ||= /
       (?:
-        (?:text_field|text_field_tag|telephone_field|telephone_field_tag)\s*\(?\s*:#{attr}\b
+        (?<![A-Za-z0-9_])(?:text_field|text_field_tag|telephone_field|telephone_field_tag)\s*\(?\s*:#{attr}\b
         |attribute:\s*:#{attr}\b
       )
     /x
@@ -62,8 +62,8 @@ class RuboCop::Cop::Munra::AddressStateSelect < RuboCop::Cop::Base
     @select_pattern ||= /
       (?:
         \.select\s*\(?\s*:#{attr}\b
-        |select_tag\s*\(?\s*:#{attr}\b
-        |select\s*\(?\s*:#{attr}\b
+        |(?<![A-Za-z0-9_])select_tag\s*\(?\s*:#{attr}\b
+        |(?<![A-Za-z0-9_])select\s*\(?\s*:#{attr}\b
       )
     /x
   end

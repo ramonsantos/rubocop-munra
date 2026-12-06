@@ -123,7 +123,12 @@ class RuboCop::Cop::Munra::AdminPolicy < RuboCop::Cop::Base
     allowed = Array(cop_config.fetch('AllowedResolveFiles', []))
     return false if allowed.empty?
 
-    path = processed_source.file_path.to_s.delete_prefix('./')
+    path = relative_file_path
     allowed.any? { |entry| path == entry.to_s.delete_prefix('./') }
+  end
+
+  def relative_file_path
+    absolute = File.expand_path(processed_source.file_path.to_s)
+    RuboCop::PathUtil.relative_path(absolute).delete_prefix('./')
   end
 end

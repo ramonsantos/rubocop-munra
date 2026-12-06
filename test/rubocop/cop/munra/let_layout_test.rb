@@ -153,6 +153,42 @@ describe RuboCop::Cop::Munra::LetLayout do
     end
   end
 
+  context 'when a multi-line let is the first statement after a brace opener' do
+    let(:source) do
+      <<~RUBY
+        RSpec.describe(Foo) {
+          let(:profile) do
+            1
+          end
+
+          let(:other) do
+            2
+          end
+        }
+      RUBY
+    end
+
+    it 'does not require a leading blank line' do
+      assert_empty(offenses)
+    end
+  end
+
+  context 'when a multi-line let is the first statement after do with block args' do
+    let(:source) do
+      <<~RUBY
+        RSpec.describe Foo do |example|
+          let(:profile) do
+            1
+          end
+        end
+      RUBY
+    end
+
+    it 'does not require a leading blank line' do
+      assert_empty(offenses)
+    end
+  end
+
   context 'when let! declarations are separated by a blank line' do
     let(:source) do
       <<~RUBY

@@ -24,16 +24,6 @@
 class RuboCop::Cop::Munra::NoSharedExamples < RuboCop::Cop::Base
   MSG = 'Do not use shared examples or shared contexts in specs.'
 
-  RESTRICT_ON_SEND = [
-    :shared_examples,
-    :shared_examples_for,
-    :shared_context,
-    :it_behaves_like,
-    :it_should_behave_like,
-    :include_examples,
-    :include_context
-  ].freeze
-
   def on_send(node)
     return unless forbidden_methods.include?(node.method_name)
     return unless rspec_send?(node)

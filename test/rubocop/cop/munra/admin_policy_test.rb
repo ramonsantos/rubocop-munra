@@ -280,6 +280,25 @@ describe RuboCop::Cop::Munra::AdminPolicy do
     end
   end
 
+  context 'when the inspected file path is absolute and AllowedResolveFiles is relative' do
+    let(:filename) { File.expand_path('app/policies/admin/foo_policy.rb') }
+    let(:cop_config) { { 'AllowedResolveFiles' => ['app/policies/admin/foo_policy.rb'] } }
+
+    let(:source) do
+      <<~RUBY
+        class Admin::FooPolicy < Admin::ApplicationPolicy
+          def resolve
+            scope.all
+          end
+        end
+      RUBY
+    end
+
+    it 'registers no offense' do
+      assert_empty(subject)
+    end
+  end
+
   context 'when AllowedResolveFiles lists only a basename' do
     let(:cop_config) { { 'AllowedResolveFiles' => ['foo_policy.rb'] } }
 

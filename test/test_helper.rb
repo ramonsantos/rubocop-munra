@@ -62,35 +62,40 @@ module CopTestHelper
   # @param cop_class [Class] a RuboCop::Cop::Base subclass
   # @param source [String] Ruby (or other) source to investigate
   # @param filename [String] path hint used by cops that branch on the file name
-  # @param cop_config [Hash] optional config for this cop only
+  # @param cop_config [Hash] optional config for this cop only; merged over
+  #   `config/default.yml` for that cop
   # @return [Array<RuboCop::Cop::Offense>]
   def inspect_cop(cop_class, source, filename = 'test.rb', cop_config = {})
-    config_hash = cop_config.empty? ? {} : { cop_class.cop_name => cop_config }
-    config = RuboCop::Config.new(config_hash, '/')
-    investigate(cop_class, source, filename, config)
+    investigate(cop_class, source, filename, build_cop_config(cop_class, cop_config))
   end
 
-  # Like {#inspect_cop}, but merges this gem's `config/default.yml` first so
-  # `Include` and other defaults are present.
+  # @deprecated Use {#inspect_cop}; it already merges gem defaults.
   def inspect_cop_with_defaults(cop_class, source, filename = 'test.rb', cop_config = {})
-    defaults = YAML.safe_load_file(
-      RuboCop::Munra::Plugin.new.rules(nil).value,
-      permitted_classes: [],
-      aliases: false
-    )
+    inspect_cop(cop_class, source, filename, cop_config)
+  end
 
+  def default_config_path
+    RuboCop::Munra::Plugin.new.rules(nil).value.to_s
+  end
+
+  def build_cop_config(cop_class, cop_config = {})
+    defaults = YAML.safe_load_file(default_config_path, permitted_classes: [], aliases: false)
     merged = defaults.merge(
-      cop_config.empty? ? {} : { cop_class.cop_name => defaults.fetch(cop_class.cop_name, {}).merge(cop_config) }
+      'AllCops' => { 'TargetRubyVersion' => RUBY_VERSION.to_f }
     )
 
-    config = RuboCop::Config.new(merged, '/')
-    investigate(cop_class, source, filename, config)
+    unless cop_config.empty?
+      cop_name = cop_class.cop_name
+      merged[cop_name] = defaults.fetch(cop_name, {}).merge(cop_config)
+    end
+
+    RuboCop::Config.new(merged, default_config_path)
   end
 
   def investigate(cop_class, source, filename, config)
     cop = cop_class.new(config, nil)
     processed = RuboCop::ProcessedSource.new(source, config.target_ruby_version, filename)
-    commissioner = RuboCop::Cop::Commissioner.new([cop], [], config)
+    commissioner = RuboCop::Cop::Commissioner.new([cop], [], { raise_error: true })
     commissioner.investigate(processed).offenses
   end
 

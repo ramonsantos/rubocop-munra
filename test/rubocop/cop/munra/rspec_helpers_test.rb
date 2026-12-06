@@ -19,6 +19,14 @@ describe RuboCop::Cop::Munra::RSpecHelpers do
       end
     end
 
+    context 'when the block is a focused, pending, or feature group' do
+      it 'accepts fdescribe, xcontext, and feature' do
+        assert(subject.example_group?(parse_source('fdescribe("model") { }')))
+        assert(subject.example_group?(parse_source('xcontext("when ready") { }')))
+        assert(subject.example_group?(parse_source('feature("checkout") { }')))
+      end
+    end
+
     context 'when the block is not an example group' do
       it 'rejects an example and a non-block' do
         refute(subject.example_group?(parse_source('it("works") { }')))
@@ -39,6 +47,13 @@ describe RuboCop::Cop::Munra::RSpecHelpers do
         assert(subject.example?(parse_source('it("works") { }')))
         assert(subject.example?(parse_source('specify("works") { }')))
         assert(subject.example?(parse_source('example("works") { }')))
+      end
+    end
+
+    context 'when the block is a focused or pending example' do
+      it 'accepts fit and xit without a receiver' do
+        assert(subject.example?(parse_source('fit("works") { }')))
+        assert(subject.example?(parse_source('xit("works") { }')))
       end
     end
 

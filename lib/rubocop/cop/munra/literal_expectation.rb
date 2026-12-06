@@ -27,7 +27,6 @@ class RuboCop::Cop::Munra::LiteralExpectation < RuboCop::Cop::Base
     t: 'I18n.t / t',
     translate: 'I18n.t / t'
   }.freeze
-  RESTRICT_ON_SEND = [:t, :translate, :format_cpf, :format_phone, :format_cep].freeze
 
   def on_send(node)
     return unless inside_expect_block?(node)

@@ -33,7 +33,7 @@ class RuboCop::Cop::Munra::NoLeadingDot < RuboCop::Cop::Base
 
     add_offense(dot) do |corrector|
       corrector.remove(dot)
-      corrector.insert_after(receiver, '.')
+      corrector.insert_after(receiver, dot.source)
     end
   end
 end

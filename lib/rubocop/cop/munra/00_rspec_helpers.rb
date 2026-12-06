@@ -7,11 +7,34 @@
 #
 # `example_group?` allows a receiver so `RSpec.describe` matches.
 # `example?` and `let?` require a nil receiver (plain `it` / `let`).
+# Focused and pending aliases (`fdescribe`, `xit`, …) and RSpec Rails
+# `feature` are included. `scenario`, `shared_examples`, `subject`, and
+# `let_it_be` are out of scope.
 module RuboCop::Cop::Munra::RSpecHelpers
   # Example-group method names treated as a group.
-  EXAMPLE_GROUP_METHODS = [:describe, :context].freeze
+  EXAMPLE_GROUP_METHODS = [
+    :describe,
+    :context,
+    :feature,
+    :xdescribe,
+    :xcontext,
+    :fdescribe,
+    :fcontext
+  ].freeze
+
   # Example method names treated as one example.
-  EXAMPLE_METHODS = [:it, :specify, :example].freeze
+  EXAMPLE_METHODS = [
+    :it,
+    :specify,
+    :example,
+    :xit,
+    :xspecify,
+    :xexample,
+    :fit,
+    :fspecify,
+    :fexample
+  ].freeze
+
   # Memoized helper method names.
   LET_METHODS = [:let, :let!].freeze
 

@@ -130,4 +130,22 @@ describe RuboCop::Cop::Munra::NoSharedExamples do
       assert_empty(subject)
     end
   end
+
+  context 'when ForbiddenMethods adds a method outside the defaults' do
+    subject do
+      inspect_cop(
+        RuboCop::Cop::Munra::NoSharedExamples,
+        source,
+        'spec/models/foo_spec.rb',
+        'ForbiddenMethods' => ['shared_examples', 'reuse_examples']
+      )
+    end
+
+    let(:source) { "reuse_examples 'a model'" }
+
+    it 'registers an offense for the extra method' do
+      assert_equal(1, subject.size)
+      assert_equal(offense_message, subject.first.message)
+    end
+  end
 end

@@ -14,9 +14,10 @@ describe RuboCop::Cop::Munra::NoLeadingDot do
       RUBY
     end
 
-    it 'registers an offense' do
+    it 'registers an offense and moves the trailing dot' do
       assert_equal(1, offenses.size)
       assert_equal(offense_message, offenses.first.message)
+      assert_equal("foo.\n  bar\n", offenses.first.corrector.rewrite)
     end
   end
 
@@ -28,9 +29,10 @@ describe RuboCop::Cop::Munra::NoLeadingDot do
       RUBY
     end
 
-    it 'registers an offense' do
+    it 'registers an offense and preserves safe navigation' do
       assert_equal(1, offenses.size)
       assert_equal(offense_message, offenses.first.message)
+      assert_equal("foo&.\n  bar\n", offenses.first.corrector.rewrite)
     end
   end
 

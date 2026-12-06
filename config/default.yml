@@ -73,7 +73,7 @@ Munra/BuiltinValidationOptions:
     - allow_blank
     - if
     - unless
-    - on
+    - 'on'
     - strict
     - message
     - scope

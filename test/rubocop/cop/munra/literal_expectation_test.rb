@@ -80,6 +80,22 @@ describe RuboCop::Cop::Munra::LiteralExpectation do
     end
   end
 
+  context 'when ForbiddenFormatters adds a formatter outside the defaults' do
+    let(:cop_config) { { 'ForbiddenFormatters' => ['format_cnpj'] } }
+    let(:format_cnpj_message) { 'Use literal values in expectations instead of `format_cnpj`.' }
+
+    let(:source) do
+      <<~RUBY
+        expect(format_cnpj(user.cnpj)).to eq('12.345.678/0001-90')
+      RUBY
+    end
+
+    it 'registers an offense for the extra formatter' do
+      assert_equal(1, subject.size)
+      assert_equal(format_cnpj_message, subject.first.message)
+    end
+  end
+
   context 'when expect uses a literal value' do
     let(:source) do
       <<~RUBY

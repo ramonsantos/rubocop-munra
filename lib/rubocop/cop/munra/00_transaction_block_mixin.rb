@@ -3,12 +3,13 @@
 # Detects `return` and `next` written directly inside a transaction block.
 #
 # Not a cop. `transaction` and `with_lock` blocks are recognized when the
-# receiver is omitted, a constant, or a method call. Both `block` and
-# `numblock` nodes are considered. `break` and `throw` are out of scope.
+# receiver is omitted or is any non-literal node (local, ivar, `self`,
+# constant, call, safe navigation, and so on). `block`, `numblock`, and
+# `itblock` nodes are considered. `break` and `throw` are out of scope.
 module RuboCop::Cop::Munra::TransactionBlockMixin
   # Fallback method names when the including cop has no YAML override.
   TRANSACTION_METHODS = [:transaction, :with_lock].freeze
-  BLOCK_TYPES = [:block, :numblock].freeze
+  BLOCK_TYPES = [:block, :numblock, :itblock].freeze
 
   private
 
@@ -37,7 +38,7 @@ module RuboCop::Cop::Munra::TransactionBlockMixin
   def transaction_receiver?(receiver)
     return true if receiver.nil?
 
-    receiver.const_type? || receiver.send_type?
+    !receiver.literal?
   end
 
   # Nearest ancestor block that is a transaction, if any.

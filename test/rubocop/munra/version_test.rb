@@ -11,10 +11,4 @@ describe RuboCop::Munra do
       assert_equal('1.0.0', gemspec.version.to_s)
     end
   end
-
-  describe '::STRING' do
-    it 'matches VERSION' do
-      assert_equal('1.0.0', RuboCop::Munra::STRING)
-    end
-  end
 end

@@ -103,9 +103,40 @@ describe RuboCop::Cop::Munra::DigitsOnlyAttributes do
       RUBY
     end
 
-    it 'registers a missing normalizer offense' do
+    it 'does not treat validates_with as an attribute validation' do
+      assert_empty(subject)
+    end
+  end
+
+  context 'when validates lists a digit attribute after another symbol' do
+    let(:source) do
+      <<~RUBY
+        class Foo < ApplicationRecord
+          validates :name, :cpf, presence: true
+        end
+      RUBY
+    end
+
+    it 'registers a missing normalizer offense for the digit attribute' do
       assert_equal(1, subject.size)
       assert_equal(missing_cpf_message, subject.first.message)
+    end
+  end
+
+  context 'when before_validation lists a normalize callback after another symbol' do
+    let(:source) do
+      <<~RUBY
+        class Foo < ApplicationRecord
+          validates :cpf, presence: true
+          before_validation :strip_name, :normalize_cpf
+          normalizes_digits_only :cpf
+        end
+      RUBY
+    end
+
+    it 'registers an offense for the normalize callback' do
+      assert_equal(1, subject.size)
+      assert_equal(normalize_cpf_message, subject.first.message)
     end
   end
 

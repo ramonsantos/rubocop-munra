@@ -14,7 +14,7 @@ class RuboCop::Munra::Plugin < LintRoller::Plugin
   def about
     LintRoller::About.new(
       name: 'rubocop-munra',
-      version: RuboCop::Munra::STRING,
+      version: RuboCop::Munra::VERSION,
       description: 'RuboCop cops for Rails application conventions.'
     )
   end

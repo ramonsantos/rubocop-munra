@@ -90,7 +90,7 @@ class RuboCop::Cop::Munra::PolicyBlankDeny < RuboCop::Cop::Base
     case node.type
     when :begin, :and, :or
       node.children.any? { |child| blank_id_condition?(child, negate: negate) }
-    when :send
+    when :send, :csend
       blank_id_send?(node, negate: negate)
     else
       false
@@ -105,17 +105,21 @@ class RuboCop::Cop::Munra::PolicyBlankDeny < RuboCop::Cop::Base
   end
 
   def id_blank_predicate?(node)
-    return false unless node&.send_type?
+    return false unless call_node?(node)
     return false unless [:blank?, :nil?].include?(node.method_name)
 
     blank_attribute_receiver?(node.receiver)
   end
 
   def id_present_predicate?(node)
-    return false unless node&.send_type?
+    return false unless call_node?(node)
     return false unless node.method_name == :present?
 
     blank_attribute_receiver?(node.receiver)
+  end
+
+  def call_node?(node)
+    node&.send_type? || node&.csend_type?
   end
 
   def blank_attribute_receiver?(receiver)

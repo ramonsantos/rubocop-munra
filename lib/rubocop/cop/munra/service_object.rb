@@ -42,6 +42,7 @@ class RuboCop::Cop::Munra::ServiceObject < RuboCop::Cop::Base
     suffix = expected_suffix
     class_name = node.identifier.short_name
     return unless class_name.to_s.end_with?(suffix)
+    return if base_service_class?(node)
 
     check_superclass(node)
     check_self_call(node)
@@ -135,9 +136,18 @@ class RuboCop::Cop::Munra::ServiceObject < RuboCop::Cop::Base
     child.send_type? && child.method_name == :private && child.arguments.any? { |arg| arg.sym_type? && arg.value == :call }
   end
 
-  def update_visibility(child, visibility)
-    return :private if child.send_type? && child.method_name == :private && child.arguments.empty?
+  def base_service_class?(node)
+    node.identifier.source == expected_superclass
+  end
 
-    visibility
+  def update_visibility(child, visibility)
+    return visibility unless child.send_type? && child.arguments.empty?
+
+    case child.method_name
+    when :private then :private
+    when :protected then :protected
+    when :public then :public
+    else visibility
+    end
   end
 end

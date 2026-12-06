@@ -38,6 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Needed by upload-pages-artifact on main; unused on pull_request (upload is skipped).
       pages: write
     steps:
       - name: Checkout

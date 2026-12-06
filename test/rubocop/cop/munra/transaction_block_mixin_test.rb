@@ -19,11 +19,17 @@ describe RuboCop::Cop::Munra::TransactionBlockMixin do
 
   def block_of(source)
     node = parse_source(source)
-    node.block_type? || node.numblock_type? ? node : node.each_node(:block, :numblock).first
+    return node if node.block_type? || node.numblock_type? || node.itblock_type?
+
+    node.each_node(:block, :numblock, :itblock).first
   end
 
   def find_node(source, type)
     parse_source(source).each_node(type).first
+  end
+
+  def receiver_of(source)
+    parse_source(source).each_node(:send, :csend).first.receiver
   end
 
   describe '#transaction_methods' do
@@ -80,16 +86,22 @@ describe RuboCop::Cop::Munra::TransactionBlockMixin do
 
   describe '#transaction_receiver?' do
     context 'when the receiver is allowed' do
-      it 'accepts an implicit, constant, or call receiver' do
+      it 'accepts an implicit, constant, call, local, ivar, self, or csend receiver' do
         assert(subject.transaction_receiver?(nil))
         assert(subject.transaction_receiver?(parse_source('ApplicationRecord')))
         assert(subject.transaction_receiver?(parse_source('record.save')))
+        assert(subject.transaction_receiver?(receiver_of('user = build; user.with_lock { 1 }')))
+        assert(subject.transaction_receiver?(receiver_of('@record.with_lock { 1 }')))
+        assert(subject.transaction_receiver?(receiver_of('self.transaction { 1 }')))
+        assert(subject.transaction_receiver?(receiver_of('user&.with_lock { 1 }')))
       end
     end
 
     context 'when the receiver is a literal' do
       it 'rejects a literal receiver' do
         refute(subject.transaction_receiver?(parse_source('1')))
+        refute(subject.transaction_receiver?(parse_source('"x"')))
+        refute(subject.transaction_receiver?(parse_source('nil')))
       end
     end
   end
@@ -112,6 +124,27 @@ describe RuboCop::Cop::Munra::TransactionBlockMixin do
       it 'flags the exit' do
         assert(subject.exit_in_direct_transaction_body?(returned))
         assert_equal(:numblock, subject.direct_transaction_block_for(returned).type)
+      end
+    end
+
+    context 'when return is inside a transaction with a local receiver' do
+      let(:returned) do
+        find_node("user = build\nuser.with_lock { return false }", :return)
+      end
+
+      it 'flags the exit' do
+        assert(subject.exit_in_direct_transaction_body?(returned))
+      end
+    end
+
+    if RUBY_VERSION >= '3.4'
+      context 'when return is inside a transaction itblock' do
+        let(:returned) { find_node('record.transaction { return it }', :return) }
+
+        it 'flags the exit' do
+          assert(subject.exit_in_direct_transaction_body?(returned))
+          assert_equal(:itblock, subject.direct_transaction_block_for(returned).type)
+        end
       end
     end
 

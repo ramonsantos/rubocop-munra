@@ -40,6 +40,52 @@ describe RuboCop::Cop::Munra::NoTransactionExit do
     end
   end
 
+  context 'when return is used inside with_lock on a local variable' do
+    let(:source) do
+      <<~RUBY
+        user = find_user
+        user.with_lock do
+          return false
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, offenses.size)
+      assert_equal(return_message, offenses.first.message)
+    end
+  end
+
+  context 'when return is used inside with_lock on an ivar' do
+    let(:source) do
+      <<~RUBY
+        @record.with_lock do
+          return false
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, offenses.size)
+      assert_equal(return_message, offenses.first.message)
+    end
+  end
+
+  context 'when return is used inside a safe-navigation with_lock' do
+    let(:source) do
+      <<~RUBY
+        user&.with_lock do
+          return false
+        end
+      RUBY
+    end
+
+    it 'registers an offense' do
+      assert_equal(1, offenses.size)
+      assert_equal(return_message, offenses.first.message)
+    end
+  end
+
   context 'when the transaction aborts with ActiveRecord::Rollback' do
     let(:source) do
       <<~RUBY
