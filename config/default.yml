@@ -198,6 +198,9 @@ Munra/NoTransactionExit:
     - transaction
     - with_lock
 
+Munra/OneExamplePerContext:
+  Enabled: true
+
 Munra/PolicyBlankDeny:
   Enabled: true
   BlankAttributes:
