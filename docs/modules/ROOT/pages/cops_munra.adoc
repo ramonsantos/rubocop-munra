@@ -120,7 +120,7 @@ end
 | String
 
 | ForbiddenMethods
-| `new?`, `edit?`, `secretary?`, `teacher?`, `same_account?`
+| `new?`, `edit?`
 | Array
 
 | AllowedResolveFiles
@@ -1024,3 +1024,36 @@ end
 | `when success`, `when error`
 | Array
 |===
+
+[#munravalidationsbeforecallbacks]
+== Munra/ValidationsBeforeCallbacks
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| No
+| -
+| -
+|===
+
+Require `validates` / `validates_with` before ActiveRecord callbacks.
+
+[#examples-munravalidationsbeforecallbacks]
+=== Examples
+
+[source,ruby]
+----
+# bad
+class Foo < ApplicationRecord
+  before_validation :strip_name
+  validates :name, presence: true
+end
+
+# good
+class Foo < ApplicationRecord
+  validates :name, presence: true
+  before_validation :strip_name
+end
+----

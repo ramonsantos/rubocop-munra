@@ -178,3 +178,6 @@ Munra/SuccessErrorSiblings:
   AllowedContextNames:
     - when success
     - when error
+
+Munra/ValidationsBeforeCallbacks:
+  Enabled: true

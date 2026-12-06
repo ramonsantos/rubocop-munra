@@ -27,6 +27,7 @@ describe 'loading rubocop-munra' do
       assert(RuboCop::Cop::Munra::ServiceObject)
       assert(RuboCop::Cop::Munra::SuccessErrorSiblings)
       assert(RuboCop::Cop::Munra::TransactionBlockMixin)
+      assert(RuboCop::Cop::Munra::ValidationsBeforeCallbacks)
       assert(RuboCop::Munra::Plugin)
     end
   end
@@ -58,6 +59,7 @@ describe 'loading rubocop-munra' do
       assert_equal(true, subject.dig('Munra/NoTransactionExit', 'Enabled'))
       assert_equal(true, subject.dig('Munra/ServiceObject', 'Enabled'))
       assert_equal(true, subject.dig('Munra/SuccessErrorSiblings', 'Enabled'))
+      assert_equal(true, subject.dig('Munra/ValidationsBeforeCallbacks', 'Enabled'))
     end
 
     it 'sets VersionAdded and Include defaults for scoped cops' do
