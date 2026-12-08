@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
 ### Changed
 
 - `Munra/AdminPolicy` ignores `resolve` and no longer reads `AllowedResolveFiles`.

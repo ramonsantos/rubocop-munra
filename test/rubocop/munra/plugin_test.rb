@@ -13,7 +13,7 @@ describe RuboCop::Munra::Plugin do
     it 'names the gem and its version' do
       assert_includes(about.description, 'Rails application conventions')
       assert_equal('rubocop-munra', about.name)
-      assert_equal('1.0.0', about.version)
+      assert_equal('1.1.0', about.version)
     end
   end
 

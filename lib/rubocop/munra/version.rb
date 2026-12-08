@@ -7,6 +7,6 @@ module RuboCop
   # Compact style (`module RuboCop::Munra`) needs that constant to exist already.
   module Munra
     # Gem version. Keep in sync with the changelog.
-    VERSION = '1.0.0'
+    VERSION = '1.1.0'
   end
 end
