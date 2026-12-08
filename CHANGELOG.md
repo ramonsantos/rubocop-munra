@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### Changed
+
+- `Munra/AdminPolicy` ignores `resolve` and no longer reads `AllowedResolveFiles`.
+- `Munra/NoLeadingDot` flags a chained call split by a dot at either end of the line and autocorrects by joining the dot and the method name onto the same line.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added

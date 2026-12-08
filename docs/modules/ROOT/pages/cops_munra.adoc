@@ -124,9 +124,10 @@ State fields must use a select backed by the configured options call, never free
 |===
 
 Ensures admin policies inherit the configured base class and do not
-redefine forbidden predicate methods or an unrestricted `resolve`.
+redefine forbidden predicate methods.
 
 Recognizes both `class Admin::FooPolicy` and `module Admin; class FooPolicy`.
+`resolve` is ignored.
 
 [#examples-munraadminpolicy]
 === Examples
@@ -150,15 +151,11 @@ class Admin::FooPolicy < Admin::ApplicationPolicy
   end
 end
 
-# bad
+# good
 class Admin::FooPolicy < Admin::ApplicationPolicy
   def resolve
     scope.all
   end
-end
-
-# good
-class Admin::FooPolicy < Admin::ApplicationPolicy
 end
 
 # good
@@ -184,10 +181,6 @@ end
 
 | ForbiddenMethods
 | `new?`, `edit?`
-| Array
-
-| AllowedResolveFiles
-| `[]`
 | Array
 |===
 
@@ -1043,7 +1036,11 @@ validates_with FooValidator
 | -
 |===
 
-Flags a method chain broken with a leading dot.
+Flags a chained call whose dot and method name are on different lines.
+
+The dot may sit at the end of the receiver line or at the start of the next
+line. Both are offenses. Breaking arguments across lines is fine when the
+dot stays on the same line as the method name.
 
 [#examples-munranoleadingdot]
 === Examples
@@ -1051,12 +1048,24 @@ Flags a method chain broken with a leading dot.
 [source,ruby]
 ----
 # bad
-user
-  .name
+articles.
+  includes(:author, category: [:parent]).
+  joins(:author, :category).
+  order("categories.name ASC, articles.title ASC")
+
+# bad
+articles
+  .includes(:author, category: [:parent])
+  .joins(:author, :category)
 
 # good
-user.
-  name
+articles.includes(
+  :author, category: [:parent]
+).joins(
+  :author, :category
+).order(
+  "categories.name ASC, articles.title ASC"
+)
 ----
 
 [#munranomixedexamplesiblings]

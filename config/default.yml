@@ -42,7 +42,6 @@ Munra/AdminPolicy:
   ForbiddenMethods:
     - new?
     - edit?
-  AllowedResolveFiles: []
 
 Munra/BrazilianStateInclusion:
   Description: address_state validates inclusion in BrazilianState::CODES.
@@ -196,7 +195,7 @@ Munra/NoInlineValidation:
   VersionAdded: '0.2.0'
 
 Munra/NoLeadingDot:
-  Description: Do not break method chains with a leading dot on a new line.
+  Description: Do not split a chained call so the dot and the method name are on different lines.
   Enabled: true
   VersionAdded: '0.2.0'
 
