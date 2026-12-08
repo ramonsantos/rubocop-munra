@@ -82,8 +82,6 @@ Munra/AdminPolicy:
   ForbiddenMethods:
     - new?
     - edit?
-  AllowedResolveFiles:
-    - app/policies/admin/special_policy.rb
 ----
 
 [source,yaml]

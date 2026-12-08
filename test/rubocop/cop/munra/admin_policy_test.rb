@@ -10,7 +10,6 @@ describe RuboCop::Cop::Munra::AdminPolicy do
   let(:custom_method_message) { 'Do not redefine `custom?` in admin policies.' }
   let(:edit_method_message) { 'Do not redefine `edit?` in admin policies.' }
   let(:new_method_message) { 'Do not redefine `new?` in admin policies.' }
-  let(:resolve_message) { 'Define custom `resolve` only in `AllowedResolveFiles`.' }
   let(:superclass_message) { 'Admin policies must inherit from `Admin::ApplicationPolicy`.' }
 
   context 'when an admin policy omits the expected superclass' do
@@ -245,26 +244,7 @@ describe RuboCop::Cop::Munra::AdminPolicy do
     end
   end
 
-  context 'when resolve is defined outside AllowedResolveFiles' do
-    let(:source) do
-      <<~RUBY
-        class Admin::FooPolicy < Admin::ApplicationPolicy
-          def resolve
-            scope.all
-          end
-        end
-      RUBY
-    end
-
-    it 'registers an offense' do
-      assert_equal(1, subject.size)
-      assert_equal(resolve_message, subject.first.message)
-    end
-  end
-
-  context 'when resolve is defined in an AllowedResolveFiles path entry' do
-    let(:cop_config) { { 'AllowedResolveFiles' => ['app/policies/admin/foo_policy.rb'] } }
-
+  context 'when an admin policy defines resolve' do
     let(:source) do
       <<~RUBY
         class Admin::FooPolicy < Admin::ApplicationPolicy
@@ -277,64 +257,6 @@ describe RuboCop::Cop::Munra::AdminPolicy do
 
     it 'registers no offense' do
       assert_empty(subject)
-    end
-  end
-
-  context 'when the inspected file path is absolute and AllowedResolveFiles is relative' do
-    let(:filename) { File.expand_path('app/policies/admin/foo_policy.rb') }
-    let(:cop_config) { { 'AllowedResolveFiles' => ['app/policies/admin/foo_policy.rb'] } }
-
-    let(:source) do
-      <<~RUBY
-        class Admin::FooPolicy < Admin::ApplicationPolicy
-          def resolve
-            scope.all
-          end
-        end
-      RUBY
-    end
-
-    it 'registers no offense' do
-      assert_empty(subject)
-    end
-  end
-
-  context 'when AllowedResolveFiles lists only a basename' do
-    let(:cop_config) { { 'AllowedResolveFiles' => ['foo_policy.rb'] } }
-
-    let(:source) do
-      <<~RUBY
-        class Admin::FooPolicy < Admin::ApplicationPolicy
-          def resolve
-            scope.all
-          end
-        end
-      RUBY
-    end
-
-    it 'still registers an offense' do
-      assert_equal(1, subject.size)
-      assert_equal(resolve_message, subject.first.message)
-    end
-  end
-
-  context 'when AllowedResolveFiles lists a different directory with the same basename' do
-    let(:filename) { 'app/policies/admin/foo_policy.rb' }
-    let(:cop_config) { { 'AllowedResolveFiles' => ['app/policies/other/foo_policy.rb'] } }
-
-    let(:source) do
-      <<~RUBY
-        class Admin::FooPolicy < Admin::ApplicationPolicy
-          def resolve
-            scope.all
-          end
-        end
-      RUBY
-    end
-
-    it 'registers an offense' do
-      assert_equal(1, subject.size)
-      assert_equal(resolve_message, subject.first.message)
     end
   end
 

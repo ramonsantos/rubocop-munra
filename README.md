@@ -130,8 +130,6 @@ Munra/AdminPolicy:
   ForbiddenMethods:
     - new?
     - edit?
-  AllowedResolveFiles:
-    - app/policies/admin/special_policy.rb
 
 Munra/DigitsOnlyAttributes:
   Attributes:
@@ -212,7 +210,7 @@ All cops are **enabled by default**. Grouped by concern; full examples and optio
 
 | Cop | Purpose |
 | --- | --- |
-| `Munra/NoLeadingDot` | No leading-dot method chains |
+| `Munra/NoLeadingDot` | Keep a chained dot on the same line as the method name |
 
 ## Documentation
 

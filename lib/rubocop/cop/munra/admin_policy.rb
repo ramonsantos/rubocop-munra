@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 # Ensures admin policies inherit the configured base class and do not
-# redefine forbidden predicate methods or an unrestricted `resolve`.
+# redefine forbidden predicate methods.
 #
 # Recognizes both `class Admin::FooPolicy` and `module Admin; class FooPolicy`.
+# `resolve` is ignored.
 #
 # @example
 #   # bad
@@ -23,15 +24,11 @@
 #     end
 #   end
 #
-#   # bad
+#   # good
 #   class Admin::FooPolicy < Admin::ApplicationPolicy
 #     def resolve
 #       scope.all
 #     end
-#   end
-#
-#   # good
-#   class Admin::FooPolicy < Admin::ApplicationPolicy
 #   end
 #
 #   # good
@@ -42,14 +39,12 @@
 class RuboCop::Cop::Munra::AdminPolicy < RuboCop::Cop::Base
   MSG_SUPER = 'Admin policies must inherit from `%<superclass>s`.'
   MSG_FORBIDDEN_METHOD = 'Do not redefine `%<method>s` in admin policies.'
-  MSG_RESOLVE = 'Define custom `resolve` only in `AllowedResolveFiles`.'
 
   def on_class(node)
     return unless admin_policy_class?(node)
 
     check_superclass(node)
     check_forbidden_methods(node)
-    check_resolve_method(node)
   end
 
   private
@@ -108,27 +103,5 @@ class RuboCop::Cop::Munra::AdminPolicy < RuboCop::Cop::Base
 
       add_offense(def_node, message: format(MSG_FORBIDDEN_METHOD, method: def_node.method_name))
     end
-  end
-
-  def check_resolve_method(node)
-    node.each_descendant(:def).each do |def_node|
-      next unless def_node.method_name == :resolve
-      next if allowed_resolve_file?
-
-      add_offense(def_node, message: MSG_RESOLVE)
-    end
-  end
-
-  def allowed_resolve_file?
-    allowed = Array(cop_config.fetch('AllowedResolveFiles', []))
-    return false if allowed.empty?
-
-    path = relative_file_path
-    allowed.any? { |entry| path == entry.to_s.delete_prefix('./') }
-  end
-
-  def relative_file_path
-    absolute = File.expand_path(processed_source.file_path.to_s)
-    RuboCop::PathUtil.relative_path(absolute).delete_prefix('./')
   end
 end
