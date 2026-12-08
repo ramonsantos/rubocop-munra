@@ -44,6 +44,7 @@ describe 'loading rubocop-munra' do
         assert(RuboCop::Cop::Munra::OneExamplePerContext)
         assert(RuboCop::Cop::Munra::PolicyBlankDeny)
         assert(RuboCop::Cop::Munra::ServiceObject)
+        assert(RuboCop::Cop::Munra::SingleLineBoolean)
         assert(RuboCop::Cop::Munra::SuccessErrorSiblings)
         assert(RuboCop::Cop::Munra::ValidationsBeforeCallbacks)
       end
@@ -91,6 +92,7 @@ describe 'loading rubocop-munra' do
         assert_equal(true, subject.dig('Munra/OneExamplePerContext', 'Enabled'))
         assert_equal(true, subject.dig('Munra/PolicyBlankDeny', 'Enabled'))
         assert_equal(true, subject.dig('Munra/ServiceObject', 'Enabled'))
+        assert_equal(true, subject.dig('Munra/SingleLineBoolean', 'Enabled'))
         assert_equal(true, subject.dig('Munra/SuccessErrorSiblings', 'Enabled'))
         assert_equal(true, subject.dig('Munra/ValidationsBeforeCallbacks', 'Enabled'))
       end

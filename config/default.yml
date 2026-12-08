@@ -261,6 +261,11 @@ Munra/ServiceObject:
   ExpectedSuperclass: ApplicationService
   RequirePrivateCall: true
 
+Munra/SingleLineBoolean:
+  Description: Keep a boolean expression on a single line.
+  Enabled: true
+  VersionAdded: '1.2.0'
+
 Munra/SuccessErrorSiblings:
   Description: Sibling contexts must be when success or when error only.
   Enabled: true

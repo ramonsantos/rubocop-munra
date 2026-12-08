@@ -29,6 +29,7 @@ EXPECTED_MUNRA_DOC_HEADINGS = [
   '== Munra/OneExamplePerContext',
   '== Munra/PolicyBlankDeny',
   '== Munra/ServiceObject',
+  '== Munra/SingleLineBoolean',
   '== Munra/SuccessErrorSiblings',
   '== Munra/ValidationsBeforeCallbacks'
 ].freeze

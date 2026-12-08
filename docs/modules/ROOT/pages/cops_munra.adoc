@@ -1493,6 +1493,47 @@ end
 | Boolean
 |===
 
+[#munrasinglelineboolean]
+== Munra/SingleLineBoolean
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Enabled
+| Yes
+| Always
+| 1.2.0
+| -
+|===
+
+Flags a compound boolean whose operator sits on a different line from an operand.
+
+Hanging operands on following lines are offenses. Multiline method calls are fine
+when the `&&` or `||` stays on the same line as both operand edges.
+
+[#examples-munrasinglelineboolean]
+=== Examples
+
+[source,ruby]
+----
+# bad
+def unpublished?
+  article.respond_to?(:published?) &&
+    !article.published? &&
+    (!article.respond_to?(:archived?) || !article.archived?)
+end
+
+# good
+def unpublished?
+  article.respond_to?(:published?) && !article.published? && (!article.respond_to?(:archived?) || !article.archived?)
+end
+
+# good
+article.categories.where(
+  published: true
+) && article.visible?
+----
+
 [#munrasuccesserrorsiblings]
 == Munra/SuccessErrorSiblings
 

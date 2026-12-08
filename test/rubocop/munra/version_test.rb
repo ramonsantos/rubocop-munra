@@ -7,8 +7,8 @@ describe RuboCop::Munra do
     let(:gemspec) { Gem::Specification.load(File.expand_path('../../../rubocop-munra.gemspec', __dir__)) }
 
     it 'matches the gemspec version' do
-      assert_equal('1.1.0', RuboCop::Munra::VERSION)
-      assert_equal('1.1.0', gemspec.version.to_s)
+      assert_equal('1.2.0', RuboCop::Munra::VERSION)
+      assert_equal('1.2.0', gemspec.version.to_s)
     end
   end
 end
