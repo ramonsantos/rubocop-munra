@@ -8,5 +8,5 @@ gem 'bundler-audit', '~> 0.9', require: false
 gem 'irb'
 gem 'minitest', '~> 5.16'
 gem 'rake', '~> 13.0'
-gem 'simplecov', '~> 0.22', require: false
+gem 'simplecov', '~> 1.2', require: false
 gem 'yard', '~> 0.9', require: false
