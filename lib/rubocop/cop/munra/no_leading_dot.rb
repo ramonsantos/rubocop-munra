@@ -26,6 +26,9 @@
 #   ).order(
 #     "categories.name ASC, articles.title ASC"
 #   )
+#
+#   # good
+#   articles.includes(:author, category: [:parent]).joins(:author, :category).order("categories.name ASC, articles.title ASC")
 class RuboCop::Cop::Munra::NoLeadingDot < RuboCop::Cop::Base
   extend RuboCop::Cop::AutoCorrector
 

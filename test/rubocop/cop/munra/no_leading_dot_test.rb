@@ -107,6 +107,18 @@ describe RuboCop::Cop::Munra::NoLeadingDot do
     end
   end
 
+  context 'when a chained call stays on one line' do
+    let(:source) do
+      <<~RUBY
+        articles.includes(:author, category: [:parent]).joins(:author, :category).order("categories.name ASC, articles.title ASC")
+      RUBY
+    end
+
+    it 'registers nothing' do
+      assert_empty(offenses)
+    end
+  end
+
   context 'when the next method starts the line after a closing parenthesis' do
     let(:joined) do
       <<~RUBY
